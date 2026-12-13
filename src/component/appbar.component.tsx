@@ -8,6 +8,7 @@ import { useTheme } from "@/app/hook/use-theme.hook";
 import type { ThemePreference } from "@/app/hook/use-theme.hook";
 import SvgIcon from "@/component/icons/svg-icon";
 import type { SvgIconButtonProps } from "@/component/icons/svg-icon";
+import ChromeShareButton from "@/components/ChromeShareButton";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -235,6 +236,8 @@ export default function Appbar() {
                   </button>
                 )}
 
+                <ChromeShareButton />
+
                 <ThemeToggleButton
                   isHydrated={isHydrated}
                   onClick={cycleTheme}
@@ -308,6 +311,8 @@ export default function Appbar() {
                       />
                     </button>
                   )}
+
+                  <ChromeShareButton compact />
 
                   <ThemeToggleButton
                     compact
