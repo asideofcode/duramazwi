@@ -71,7 +71,7 @@ export default function WordDetailScreen() {
   const formatWordForMeaning = (word: string, partOfSpeech: string) => {
     if (partOfSpeech.toLowerCase() === 'verb') {
       return {
-        prefix: 'ku-',
+        prefix: 'ku',
         word: word,
         hasPrefix: true
       };

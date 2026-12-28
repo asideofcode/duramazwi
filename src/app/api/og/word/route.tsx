@@ -1,5 +1,6 @@
 import { ImageResponse } from 'next/og';
 import { NextRequest } from 'next/server';
+import { infinitive } from '@/utils/wordForms';
 
 export const runtime = 'edge';
 
@@ -15,9 +16,9 @@ export async function GET(request: NextRequest) {
     // Format word display
     let displayWord = word;
     if (hasBothForms) {
-      displayWord = `${word} / ku-${word}`;
+      displayWord = `${word} / ${infinitive(word)}`;
     } else if (partOfSpeech.toLowerCase() === 'verb') {
-      displayWord = `ku-${word}`;
+      displayWord = infinitive(word);
     }
     
     // Truncate definition if too long to prevent overlap

@@ -3,6 +3,7 @@ import Link from 'next/link';
 import StaticAudioPlayer from './StaticAudioPlayer';
 import { AudioRecord } from '@/services/audioAPIClient';
 import ShareWord from './ShareWord';
+import { infinitive, isVerbMeaning } from '@/utils/wordForms';
 
 // New schema types
 interface Example {
@@ -59,30 +60,11 @@ const formatWordDisplay = (word: string, meanings: Meaning[]) => {
   };
 };
 
-// Helper function to format word display for lists (with both forms)
-const formatWordDisplayForList = (word: string, meanings: Meaning[]) => {
-  const hasVerbMeaning = meanings.some(meaning => meaning.partOfSpeech.toLowerCase() === 'verb');
-  const hasNonVerbMeaning = meanings.some(meaning => meaning.partOfSpeech.toLowerCase() !== 'verb');
-  
-  // If it has both verb and non-verb meanings, show both forms
-  if (hasVerbMeaning && hasNonVerbMeaning) {
-    return `${word}/ku-${word}`;
-  }
-  
-  // If it's only a verb, show ku- form
-  if (hasVerbMeaning && !hasNonVerbMeaning) {
-    return `ku-${word}`;
-  }
-  
-  // Otherwise just the base word
-  return word;
-};
-
 // Helper function to format word for specific meaning
 const formatWordForMeaning = (word: string, partOfSpeech: string) => {
   if (partOfSpeech.toLowerCase() === 'verb') {
     return {
-      prefix: 'ku-',
+      prefix: 'ku', // Written as one word: kufamba
       word: word,
       hasPrefix: true
     };
@@ -303,7 +285,6 @@ export function DictionaryEntryCompact({
       {partOfSpeechEntries.map(([partOfSpeech, meanings], index) => {
         const firstMeaning = meanings[0];
         const firstDefinition = firstMeaning.definitions[0];
-        const wordForm = formatWordForMeaning(entry.word, partOfSpeech);
         const isLast = index === partOfSpeechEntries.length - 1;
         
         return (
@@ -314,20 +295,7 @@ export function DictionaryEntryCompact({
             {/* Word and Part of Speech */}
             <div className="flex items-center gap-3">
               <h3 className="text-xl font-bold">
-                {wordForm.hasPrefix ? (
-                  <>
-                    <span className="text-[var(--color-primary)] dark:text-[var(--color-text)] font-medium">
-                      {wordForm.prefix}
-                    </span>
-                    <span className="text-[var(--color-primary)] dark:text-[var(--color-text)]">
-                      {wordForm.word}
-                    </span>
-                  </>
-                ) : (
-                  <span className="text-[var(--color-primary)] dark:text-[var(--color-text)]">
-                    {wordForm.word}
-                  </span>
-                )}
+                <span className="text-[var(--color-primary)] dark:text-[var(--color-text)]">{entry.word}</span>
               </h3>
               <span className={`
                 inline-flex items-center px-2 py-1 rounded-full text-xs font-medium border
@@ -335,6 +303,9 @@ export function DictionaryEntryCompact({
               `}>
                 {firstMeaning.partOfSpeech}
               </span>
+              {isVerbMeaning(firstMeaning) && (
+                <span className="text-[var(--color-muted)]">{infinitive(entry.word)}</span>
+              )}
             </div>
 
             {/* First Definition */}
@@ -367,6 +338,5 @@ export function DictionaryEntryCompact({
   );
 }
 
-// Export types and functions for use in other components
+// Export types for use in other components
 export type { DictionaryEntry, Meaning, Definition, Example };
-export { formatWordDisplayForList };
