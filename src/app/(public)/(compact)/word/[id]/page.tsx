@@ -3,35 +3,13 @@ import SearchBar from "@/component/search-bar.component";
 import dataService from "@/services/dataService";
 import { audioDataService } from "@/services/audioDataService";
 import { createMetadata } from "@/utils/metadata";
+import { wordWithInfinitive } from "@/utils/wordForms";
 // import { Courgette, Prata } from "next/font/google";
 import { Metadata } from "next/types";
-import DictionaryEntryClean, { DictionaryEntry, Meaning } from "@/components/dictionary-entry-clean";
+import DictionaryEntryClean, { DictionaryEntry } from "@/components/dictionary-entry-clean";
 import StructuredData from "@/component/structured-data.component";
 import { createBreadcrumbs } from "@/utils/breadcrumbs";
 import BreadcrumbStructuredData from "@/components/BreadcrumbStructuredData";
-
-// Helper function to format word display for metadata
-const formatWordForMetadata = (word: string, meanings: Meaning[]) => {
-  const hasVerbMeaning = meanings.some(meaning => 
-    meaning.partOfSpeech && meaning.partOfSpeech.toLowerCase() === 'verb'
-  );
-  const hasNonVerbMeaning = meanings.some(meaning => 
-    meaning.partOfSpeech && meaning.partOfSpeech.toLowerCase() !== 'verb'
-  );
-  
-  // If it has both verb and non-verb meanings, show both forms
-  if (hasVerbMeaning && hasNonVerbMeaning) {
-    return `${word} / ku-${word}`;
-  }
-  
-  // If it's only a verb, show ku- form
-  if (hasVerbMeaning && !hasNonVerbMeaning) {
-    return `ku-${word}`;
-  }
-  
-  // Otherwise just the base word
-  return word;
-};
 
 
 // const spaceMono = Courgette({
@@ -45,6 +23,10 @@ const formatWordForMetadata = (word: string, meanings: Meaning[]) => {
 //   display: "swap",
 //   weight: "400",
 // });
+
+// Other spellings show the main entry, so point search engines at its address
+const mainAddress = (id: string, entries: DictionaryEntry[]) =>
+  entries.some((entry) => entry.word.toLowerCase() === id.toLowerCase()) ? id : entries[0].word;
 
 // Generate static params for all words at build time
 export async function generateStaticParams() {
@@ -65,8 +47,9 @@ export async function generateMetadata({
 
   if (wordDetails && wordDetails.length > 0) {
     const firstEntry = wordDetails[0];
+    const mainId = mainAddress(id, wordDetails);
     const firstDefinition = firstEntry.meanings[0].definitions[0].definition;
-    const formattedWord = formatWordForMetadata(firstEntry.word, firstEntry.meanings);
+    const formattedWord = wordWithInfinitive(firstEntry.word, firstEntry.meanings);
     const partOfSpeech = firstEntry.meanings[0].partOfSpeech || 'noun';
     
     // Check if word has multiple meanings or can be used as verb
@@ -98,10 +81,10 @@ export async function generateMetadata({
         description: `The meaning of ${formattedWord} in Shona is ${firstDefinition}...`,
         keywords: `The meaning of ${formattedWord} in Shona, define ${formattedWord} in Shona, ${id} zvinorevei, ku${id}, Shona dictionary, Shona words, Shona language, Shona definitions, meanings, learn Shona, Shona-English dictionary, Shona translation, Shona pronunciation`,
         alternates: {
-          canonical: `https://shonadictionary.com/word/${encodeURIComponent(id)}`
+          canonical: `https://shonadictionary.com/word/${encodeURIComponent(mainId)}`
         },
         openGraph: {
-          url: `https://shonadictionary.com/word/${encodeURIComponent(id)}`,
+          url: `https://shonadictionary.com/word/${encodeURIComponent(mainId)}`,
           images: [
             {
               url: ogImageUrl,
@@ -144,7 +127,7 @@ export default async function DetailsPage({
   
   // Pre-resolve audio data at build time (like wordDetails)
   const audioRecords = wordDetails && wordDetails.length > 0 
-    ? audioDataService.getRecordsForEntry(id)
+    ? audioDataService.getRecordsForEntry(mainAddress(id, wordDetails))
     : [];
   
   // Development logging only
@@ -157,7 +140,7 @@ export default async function DetailsPage({
       {wordDetails && wordDetails.length > 0 && (
         <StructuredData 
           entry={wordDetails[0]} 
-          url={`https://shonadictionary.com/word/${encodeURIComponent(id)}`} 
+          url={`https://shonadictionary.com/word/${encodeURIComponent(mainAddress(id, wordDetails))}`} 
         />
       )}
       <BreadcrumbStructuredData breadcrumbs={createBreadcrumbs.word(id)} />

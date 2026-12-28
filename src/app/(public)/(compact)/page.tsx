@@ -8,37 +8,12 @@ import SvgIcon from "@/component/icons/svg-icon";
 import { IoLanguage } from "react-icons/io5";
 import { CiBookmark } from "react-icons/ci";
 import dataService from "@/services/dataService";
-import { Meaning } from "@/components/dictionary-entry-clean";
 import { createMetadata } from "@/utils/metadata";
+import { wordWithInfinitive } from "@/utils/wordForms";
 import SocialLinks from "@/components/SocialLinks";
 import InlineIcon from "@/components/InlineIcon";
 
 export const dynamic = "force-dynamic"; // Need dynamic for search params
-
-// Helper function to format word display for metadata (same as in word page)
-const formatWordForMetadata = (word: string, meanings: Meaning[]) => {
-  const hasVerbMeaning = meanings.some(
-    (meaning) =>
-      meaning.partOfSpeech && meaning.partOfSpeech.toLowerCase() === "verb",
-  );
-  const hasNonVerbMeaning = meanings.some(
-    (meaning) =>
-      meaning.partOfSpeech && meaning.partOfSpeech.toLowerCase() !== "verb",
-  );
-
-  // If it has both verb and non-verb meanings, show both forms
-  if (hasVerbMeaning && hasNonVerbMeaning) {
-    return `${word} / ku-${word}`;
-  }
-
-  // If it's only a verb, show ku- form
-  if (hasVerbMeaning && !hasNonVerbMeaning) {
-    return `ku-${word}`;
-  }
-
-  // Otherwise just the base word
-  return word;
-};
 
 function getTwoHourRandomWord() {
   const words = dataService.getAllWords();
@@ -74,7 +49,7 @@ export async function generateMetadata({
 
     if (searchResults && searchResults.length > 0) {
       const firstResult = searchResults[0];
-      const formattedWord = formatWordForMetadata(
+      const formattedWord = wordWithInfinitive(
         firstResult.word,
         firstResult.meanings,
       );

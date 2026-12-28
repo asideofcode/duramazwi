@@ -110,7 +110,7 @@ function ManageEntriesContent() {
             >
               {isVerb ? (
                 <>
-                  <span className="text-green-700 dark:text-green-300 font-bold">ku-</span>
+                  <span className="text-green-700 dark:text-green-300 font-bold">ku</span>
                   <span className="text-blue-700 dark:text-blue-300 font-medium">{entry.word}</span>
                 </>
               ) : (

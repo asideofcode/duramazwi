@@ -127,7 +127,7 @@ export default function WordCard({ word }: WordCardProps) {
     }, 0) || 0;
 
   const hasMultipleMeanings = totalMeanings > 1;
-  const displayWord = isVerb ? `ku-${word.word}` : word.word;
+  const displayWord = isVerb ? `ku${word.word}` : word.word;
 
   return (
     <div className="w-full max-w-2xl mx-auto px-4 py-8 h-full flex flex-col select-none">
