@@ -46,6 +46,10 @@ const formatWordForMetadata = (word: string, meanings: Meaning[]) => {
 //   weight: "400",
 // });
 
+// Other spellings show the main entry, so point search engines at its address
+const mainAddress = (id: string, entries: DictionaryEntry[]) =>
+  entries.some((entry) => entry.word.toLowerCase() === id.toLowerCase()) ? id : entries[0].word;
+
 // Generate static params for all words at build time
 export async function generateStaticParams() {
   const allWords = dataService.getAllWords();
@@ -65,6 +69,7 @@ export async function generateMetadata({
 
   if (wordDetails && wordDetails.length > 0) {
     const firstEntry = wordDetails[0];
+    const mainId = mainAddress(id, wordDetails);
     const firstDefinition = firstEntry.meanings[0].definitions[0].definition;
     const formattedWord = formatWordForMetadata(firstEntry.word, firstEntry.meanings);
     const partOfSpeech = firstEntry.meanings[0].partOfSpeech || 'noun';
@@ -98,10 +103,10 @@ export async function generateMetadata({
         description: `The meaning of ${formattedWord} in Shona is ${firstDefinition}...`,
         keywords: `The meaning of ${formattedWord} in Shona, define ${formattedWord} in Shona, ${id} zvinorevei, ku${id}, Shona dictionary, Shona words, Shona language, Shona definitions, meanings, learn Shona, Shona-English dictionary, Shona translation, Shona pronunciation`,
         alternates: {
-          canonical: `https://shonadictionary.com/word/${encodeURIComponent(id)}`
+          canonical: `https://shonadictionary.com/word/${encodeURIComponent(mainId)}`
         },
         openGraph: {
-          url: `https://shonadictionary.com/word/${encodeURIComponent(id)}`,
+          url: `https://shonadictionary.com/word/${encodeURIComponent(mainId)}`,
           images: [
             {
               url: ogImageUrl,
@@ -144,7 +149,7 @@ export default async function DetailsPage({
   
   // Pre-resolve audio data at build time (like wordDetails)
   const audioRecords = wordDetails && wordDetails.length > 0 
-    ? audioDataService.getRecordsForEntry(id)
+    ? audioDataService.getRecordsForEntry(mainAddress(id, wordDetails))
     : [];
   
   // Development logging only
@@ -157,7 +162,7 @@ export default async function DetailsPage({
       {wordDetails && wordDetails.length > 0 && (
         <StructuredData 
           entry={wordDetails[0]} 
-          url={`https://shonadictionary.com/word/${encodeURIComponent(id)}`} 
+          url={`https://shonadictionary.com/word/${encodeURIComponent(mainAddress(id, wordDetails))}`} 
         />
       )}
       <BreadcrumbStructuredData breadcrumbs={createBreadcrumbs.word(id)} />

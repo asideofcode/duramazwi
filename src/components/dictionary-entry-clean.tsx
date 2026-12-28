@@ -24,6 +24,8 @@ interface DictionaryEntry {
   _id?: string;
   word: string;
   meanings: Meaning[];
+  variants?: string[]; // Other correct spellings
+  related?: string[]; // Words with the same meaning, or the singular of a plural
 }
 
 interface DictionaryEntryCleanProps {
@@ -170,6 +172,26 @@ export default function DictionaryEntryClean({
           </div>
         </div>
       </div>
+
+      {/* Other spellings and linked words */}
+      {(entry.variants?.length || entry.related?.length) ? (
+        <div className="space-y-1 text-[var(--color-muted)]">
+          {entry.variants?.length ? <p>Also spelled: {entry.variants.join(', ')}</p> : null}
+          {entry.related?.length ? (
+            <p>
+              See also:{' '}
+              {entry.related.map((word, index) => (
+                <React.Fragment key={word}>
+                  {index > 0 && ', '}
+                  <Link href={`/word/${encodeURIComponent(word)}`} className="underline text-[var(--color-text)]">
+                    {word}
+                  </Link>
+                </React.Fragment>
+              ))}
+            </p>
+          ) : null}
+        </div>
+      ) : null}
 
       {/* Meanings */}
       <div className="space-y-6">

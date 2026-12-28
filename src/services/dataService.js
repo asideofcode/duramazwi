@@ -9,27 +9,77 @@ allMyData.forEach((item) => {
   });
 });
 
-// Create enhanced search index with verb prefixes
-const enhancedSearchData = allMyData.map((item) => {
-  // Check if the word has any verb meanings
-  const hasVerbMeaning = item.meanings.some(meaning => 
-    meaning.partOfSpeech && meaning.partOfSpeech.toLowerCase() === 'verb'
-  );
-  
-  // Create search terms array - always include the original word
-  const searchTerms = [item.word];
-  
-  // If it's a verb, also add the "ku-" prefixed version
-  if (hasVerbMeaning) {
-    searchTerms.push(`ku${item.word}`);
-  }
-  
-  // Return enhanced item with searchTerms for Fuse.js
+// Lowercase, drop accents and use straight apostrophes, so "rimí" finds "rimi" and "gen’a" finds "gen'a".
+const normalise = (text) =>
+  text.toLowerCase().trim().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[‘’ʼ`]/g, "'").replace(/\s+/g, " ");
+
+const isVerb = (item) => item.meanings.some((meaning) => meaning.partOfSpeech?.toLowerCase() === "verb");
+
+// variants are other correct spellings, shown on the page. searchForms are mistakes or word pieces people may type.
+const otherForms = (item) => [...(item.variants || []), ...(item.searchForms || [])];
+
+// Create enhanced search index with verb prefixes and other spellings
+const enhancedSearchData = allMyData.map((item) => ({
+  ...item,
+  searchTerms: [item.word, ...(isVerb(item) ? [`ku${item.word}`] : []), ...otherForms(item)],
+}));
+
+// Every form of a word -> its entries. Headwords win over other spellings, which win over ku- forms.
+const formIndex = [new Map(), new Map(), new Map()];
+const addForm = (level, form, item) => {
+  const key = normalise(form);
+  formIndex[level].set(key, [...(formIndex[level].get(key) || []), item]);
+};
+enhancedSearchData.forEach((item) => {
+  addForm(0, item.word, item);
+  otherForms(item).forEach((form) => addForm(1, form, item));
+  if (isVerb(item)) addForm(2, `ku${item.word}`, item);
+});
+const findForm = (form) => formIndex.map((level) => level.get(form)).find(Boolean) || [];
+
+// English side: each definition as plain text, and as separate short meanings ("to go out", "to leave")
+const englishIndex = enhancedSearchData.map((item) => {
+  const definitions = item.meanings.flatMap((meaning) => meaning.definitions.map((d) => normalise(d.definition)));
   return {
-    ...item,
-    searchTerms: searchTerms
+    item,
+    text: definitions.join(" | "),
+    meanings: definitions.flatMap((d) => d.split(/[;,.]/)).map((d) => d.trim().replace(/^(to be|to|a|an|the) /, "")),
   };
 });
+
+const JOINED = /^(?:pane|kune|mune|[nsywr][aeo]|ch[aeo]|zv[aeo]|dz[aeo]|rw[aeo]|hw[aeo]|kw[aeo]|tw[aeo]|pa|ku|mu|va|i)(?=.{3})/;
+// The second group has "a" already joined on, as in nda-ka-famba (I walked)
+const SUBJECT = /^(?:ha)?(?:ndi|chi|zvi|dzi|ti|mu|va|ri|ru|ka|tu|ku|hu|pa|nda|cha|zva|dza|rwa|twa|kwa|hwa|ta|ma|wa|ya|ra|u|a|i)(?=.{2})/;
+const TENSE_OR_OBJECT = /^(?:ndi|chi|cha|zvi|dzi|nga|no|ka|zo|na|si|sa|ri|ku|mu|va|ti|ru|tu|hu|pa|i|u|a)(?=.{2})/;
+const ENDINGS = [/[ei]$/, /(?:i|e)?wa$/, /(?:is|es|its|ets|idz|edz|ir|er|an|ik|ek|w)[ae]$/, /(?:is|es|ir|er)(?:w|an)[ae]$/];
+
+const findVerb = (stem) => {
+  for (const form of [stem, ...ENDINGS.filter((e) => e.test(stem)).map((e) => stem.replace(e, "a"))]) {
+    const verbs = form.length > 1 ? (formIndex[0].get(form) || []).filter(isVerb) : [];
+    if (verbs.length) return verbs;
+  }
+  return [];
+};
+
+/**
+ * Take a joined-up Shona word apart to find the word inside it:
+ * nemwana (and the child) -> mwana, ndakamufambisa (I made him walk) -> famba.
+ */
+const takeApart = (word) => {
+  if (JOINED.test(word)) {
+    const inside = findForm(word.replace(JOINED, ""));
+    if (inside.length) return inside;
+  }
+  if (!SUBJECT.test(word)) return [];
+  let rest = word.replace(SUBJECT, "");
+  for (let step = 0; step < 5; step++) {
+    const verbs = findVerb(rest);
+    if (verbs.length) return verbs;
+    if (!TENSE_OR_OBJECT.test(rest)) return [];
+    rest = rest.replace(TENSE_OR_OBJECT, "");
+  }
+  return [];
+};
 
 // Fuzzy search setup with enhanced search fields
 const fuse = new Fuse(enhancedSearchData, {
@@ -52,18 +102,28 @@ const dataService = {
    * @returns {Array} - List of matching words.
    */
   search(query) {
-    if (!query) return [];
-    const results = fuse.search(query);
-    return results.map((result) => result.item);
+    const wanted = normalise(query || "");
+    if (!wanted) return [];
+
+    // Best first: the word itself, then a meaning that is exactly this, then a meaning that mentions it
+    const exact = findForm(wanted);
+    const sameMeaning = englishIndex.filter((e) => e.meanings.includes(wanted)).map((e) => e.item);
+    const mention = new RegExp(`(^|[^a-z'])${wanted.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}($|[^a-z'])`);
+    const mentioned = wanted.length > 1 ? englishIndex.filter((e) => mention.test(e.text)).map((e) => e.item) : [];
+    const direct = [...exact, ...sameMeaning, ...mentioned];
+
+    const inside = direct.length ? [] : takeApart(wanted);
+    const similar = fuse.search(wanted).map((result) => result.item);
+    return [...new Set([...direct, ...inside, ...similar])];
   },
 
   /**
-   * Get detailed data for a specific word (slug).
+   * Get detailed data for a specific word (slug). Other spellings and ku- forms lead to the main entry.
    * @param {string} slug - The word or unique identifier.
    * @returns {Object|null} - The detailed data for the word or null if not found.
    */
   getWordDetails(slug) {
-    const matches = enhancedSearchData.filter((item) => item.word.toLowerCase() === slug.toLowerCase());
+    const matches = findForm(normalise(slug));
     return matches.length > 0 ? matches : null;
   },  
 
