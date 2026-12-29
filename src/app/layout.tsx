@@ -3,6 +3,7 @@ import { Inter, Source_Serif_4 } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
 import { createMetadata } from "@/utils/metadata";
+import { THEME_STORAGE_KEY } from "@/utils/themeStorage";
 import { SoundSettingsProvider } from "@/contexts/SoundSettingsContext";
 import TimezoneProvider from "@/components/TimezoneProvider";
 
@@ -27,7 +28,7 @@ export default function RootLayout({
           {`
             (function() {
               try {
-                var theme = localStorage.getItem('theme');
+                var theme = localStorage.getItem('${THEME_STORAGE_KEY}');
                 if (theme === 'light' || theme === 'dark') {
                   document.documentElement.dataset.theme = theme;
                 } else {

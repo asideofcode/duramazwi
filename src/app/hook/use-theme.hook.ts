@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { OLD_THEME_STORAGE_KEY, THEME_STORAGE_KEY } from "@/utils/themeStorage";
 
 export type ThemePreference = "device" | "light" | "dark";
 
-const THEME_STORAGE_KEY = "theme";
 const themeOrder: ThemePreference[] = ["device", "light", "dark"];
 
 function isThemePreference(value: string | null): value is ThemePreference {
@@ -25,6 +25,7 @@ export function useTheme() {
   const [isHydrated, setIsHydrated] = useState(false);
 
   useEffect(() => {
+    localStorage.removeItem(OLD_THEME_STORAGE_KEY);
     const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
     const initialTheme = isThemePreference(savedTheme) ? savedTheme : "device";
     const media = window.matchMedia("(prefers-color-scheme: dark)");
