@@ -5,6 +5,7 @@ import ResultsPage from "@/app/ResultsPage";
 import Link from "next/link";
 import WebsiteStructuredData from "@/component/website-structured-data.component";
 import SvgIcon from "@/component/icons/svg-icon";
+import SaveWord, { SavedWordsLink } from "@/components/SaveWord";
 import { IoLanguage } from "react-icons/io5";
 import dataService from "@/services/dataService";
 import { createMetadata } from "@/utils/metadata";
@@ -136,16 +137,25 @@ export default async function HomePage({
               </div>
 
               {randomHeroWord && (
-                <Link
-                  href={`/word/${encodeURIComponent(randomHeroWord.word)}`}
-                  className="block rounded-2xl border border-[var(--color-border)] bg-[var(--color-background)] p-5 text-[var(--color-text)] shadow-[var(--shadow-card)] transition-transform duration-300 hover:rotate-0 focus-visible:outline-[var(--color-accent)] dark:bg-[var(--color-surface)] md:rotate-[-2deg]"
-                  title={`View definition of "${randomHeroWord.word}"`}
-                >
+                <div className="relative rounded-2xl border border-[var(--color-border)] bg-[var(--color-background)] p-5 text-[var(--color-text)] shadow-[var(--shadow-card)] transition-transform duration-300 hover:rotate-0 dark:bg-[var(--color-surface)] md:rotate-[-2deg]">
+                  <div className="mb-3 flex items-center justify-between gap-3">
+                    <div className="relative z-10">
+                      <SaveWord word={randomHeroWord.word} />
+                    </div>
+                    <SavedWordsLink className="relative z-10" />
+                  </div>
                   <p className="text-xs font-semibold uppercase tracking-wider text-[var(--color-muted)] dark:text-[var(--color-primary)]">
                     Random word
                   </p>
                   <p className="mt-1 break-words text-2xl font-black text-[var(--color-primary)] dark:text-[var(--color-text)] md:text-3xl">
-                    {randomHeroWord.word}
+                    {/* The link covers the whole card */}
+                    <Link
+                      href={`/word/${encodeURIComponent(randomHeroWord.word)}`}
+                      className="after:absolute after:inset-0 after:rounded-2xl"
+                      title={`View definition of "${randomHeroWord.word}"`}
+                    >
+                      {randomHeroWord.word}
+                    </Link>
                   </p>
                   <p className="mt-1 line-clamp-2 text-[var(--color-muted)] md:line-clamp-3">
                     {randomHeroWord.definition}
@@ -153,7 +163,7 @@ export default async function HomePage({
                   <p className="mt-3 text-sm font-medium text-[var(--color-accent-text)]">
                     Refreshes every 2 hours
                   </p>
-                </Link>
+                </div>
               )}
             </div>
           </div>

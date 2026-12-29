@@ -7,6 +7,7 @@ import dataService from "@/services/dataService";
 import BrowseEntries from "@/component/browse-entries.component";
 import InlineIcon from "@/components/InlineIcon";
 import Pagination from "@/components/Pagination";
+import { SavedWordsLink } from "@/components/SaveWord";
 
 const ENTRIES_PER_PAGE = 10;
 
@@ -70,12 +71,13 @@ function BrowseContent() {
         <h1 className="text-3xl font-bold text-[var(--color-primary)] dark:text-[var(--color-text)] mb-2">
           Browse Dictionary Entries
         </h1>
-        <p className="text-lg text-[var(--color-muted)] mb-6">
+        <p className="text-lg text-[var(--color-muted)] mb-2">
           {letter 
             ? `Showing entries starting with "${letter.toUpperCase()}" (${totalEntries} entries)`
             : `Browse all ${totalEntries} dictionary entries`
           }
         </p>
+        <SavedWordsLink />
       </div>
 
       {/* Alphabet Filter */}
