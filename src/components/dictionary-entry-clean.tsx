@@ -3,6 +3,7 @@ import Link from 'next/link';
 import StaticAudioPlayer from './StaticAudioPlayer';
 import { AudioRecord } from '@/services/audioAPIClient';
 import ShareWord from './ShareWord';
+import SaveWord from './SaveWord';
 import { infinitive, isVerbMeaning } from '@/utils/wordForms';
 
 // New schema types
@@ -111,11 +112,12 @@ export default function DictionaryEntryClean({
             </h1>
             
             {/* Audio and Edit Controls - Stack on mobile, inline on desktop */}
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3">
               <StaticAudioPlayer
                 recordings={getAudioForLevel('word')}
                 className="flex-shrink-0"
               />
+              <SaveWord word={entry.word} variant="button" />
               {/* Share Button */}
               <ShareWord 
                 word={entry.word}
