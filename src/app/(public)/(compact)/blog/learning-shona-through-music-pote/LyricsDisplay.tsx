@@ -68,7 +68,7 @@ export default function LyricsDisplay({ lyrics }: LyricsDisplayProps) {
           >
             <div className="flex flex-col gap-2">
               <p className="text-xl font-semibold text-[var(--color-text)]">
-                <InlineIcon className="mr-2 inline-block h-5 w-5 text-[var(--color-accent)]" name="music" />
+                <InlineIcon className="mr-2 inline-block h-5 w-5 text-[var(--color-accent-text)]" name="music" />
                 {line.links ? (
                   <>
                     {line.text.split(' ').map((word, wordIndex) => {
@@ -145,7 +145,7 @@ export default function LyricsDisplay({ lyrics }: LyricsDisplayProps) {
                               {word}
                             </Link>
                             {tooltip && (
-                              <span className="invisible group-hover:visible absolute left-1/2 -translate-x-1/2 bottom-full mb-2 px-3 py-2 text-sm text-[var(--color-hero-text)] bg-[var(--color-primary)] rounded-lg z-10 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none min-w-[200px] max-w-sm whitespace-normal">
+                              <span className="invisible group-hover:visible absolute left-1/2 -translate-x-1/2 bottom-full mb-2 px-3 py-2 text-sm text-[var(--color-hero-text)] bg-[var(--color-primary-fill)] rounded-lg z-10 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none min-w-[200px] max-w-sm whitespace-normal">
                                 {tooltip}
                                 <span className="absolute left-1/2 -translate-x-1/2 top-full w-0 h-0 border-l-4 border-r-4 border-t-4 border-l-transparent border-r-transparent border-t-[var(--color-primary)]"></span>
                               </span>

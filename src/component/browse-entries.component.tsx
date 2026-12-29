@@ -1,9 +1,8 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useMemo } from "react";
 import Link from "next/link";
 import { DictionaryEntryCompact, DictionaryEntry } from "@/components/dictionary-entry-clean";
-import { DictionaryEntrySkeleton } from "./skeleton-loader.component";
 import dataService from "@/services/dataService";
 
 interface BrowseEntriesProps {
@@ -11,40 +10,19 @@ interface BrowseEntriesProps {
 }
 
 export default function BrowseEntries({ currentWords }: BrowseEntriesProps) {
-  const [entries, setEntries] = useState<DictionaryEntry[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    const loadEntries = async () => {
-      setLoading(true);
-      
-      // Simulate loading delay to show skeleton
-      await new Promise(resolve => setTimeout(resolve, 500));
-      
-      const loadedEntries = currentWords.map((word: string) => {
-        const details = dataService.getWordDetails(word);
-        return details ? (Array.isArray(details) ? details[0] : details) : { word, meanings: [] };
-      }).filter(Boolean);
-      
-      setEntries(loadedEntries);
-      setLoading(false);
-    };
-
-    loadEntries();
-  }, [currentWords]);
-
-  if (loading) {
-    return (
-      <div className="space-y-6 mb-8">
-        {Array.from({ length: Math.min(currentWords.length, 10) }).map((_, index) => (
-          <DictionaryEntrySkeleton key={index} />
-        ))}
-      </div>
-    );
-  }
+  const entries: DictionaryEntry[] = useMemo(
+    () =>
+      currentWords
+        .map((word: string) => {
+          const details = dataService.getWordDetails(word);
+          return details ? (Array.isArray(details) ? details[0] : details) : { word, meanings: [] };
+        })
+        .filter(Boolean) as DictionaryEntry[],
+    [currentWords],
+  );
 
   return (
-    <div className="space-y-6 mb-8">
+    <div className="space-y-4">
       {entries.map((entry: DictionaryEntry, index: number) => (
         <Link
           key={`${entry.word}-${index}`}

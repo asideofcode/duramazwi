@@ -311,7 +311,7 @@ export default function DailyChallengeContainer({ challenge, isPreview = false }
   // Show preamble if challenge hasn't started AND there's no existing completion
   if (!hasStarted && !session.isComplete && session.results.length === 0) {
     return (
-      <div className="py-8 min-h-screen">
+      <div className="py-8">
         {renderHeader()}
         <div className="theme-card rounded-lg p-8 text-center">
 

@@ -157,7 +157,7 @@ export default function AudioSelector({
         type="button"
         onClick={(e) => isPlaying ? stopAudio(e) : playAudio(e)}
         disabled={!selectedRecording}
-        className="w-8 h-8 flex items-center justify-center bg-[var(--color-primary)] hover:brightness-95 disabled:bg-[var(--color-border)] disabled:text-[var(--color-muted)] text-[var(--color-hero-text)] rounded-full transition-colors"
+        className="w-8 h-8 flex items-center justify-center bg-[var(--color-primary-fill)] hover:brightness-95 disabled:bg-[var(--color-border)] disabled:text-[var(--color-muted)] text-[var(--color-hero-text)] rounded-full transition-colors"
         title={isPlaying ? 'Stop audio' : 'Play audio'}
       >
         {isPlaying ? (

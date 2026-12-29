@@ -48,7 +48,7 @@ export default function ShareChallenge({ date, className = '' }: ShareChallengeP
     <div className={`flex items-center gap-2 ${className}`}>
       <button
         onClick={handleShare}
-        className="inline-flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-[var(--color-primary)] bg-[var(--color-surface-raised)] border border-[var(--color-border)] rounded-lg hover:bg-[var(--color-surface)] hover:text-[var(--color-accent)] transition-colors"
+        className="inline-flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-[var(--color-primary)] bg-[var(--color-surface-raised)] border border-[var(--color-border)] rounded-lg hover:bg-[var(--color-surface)] hover:text-[var(--color-primary-hover)] transition-colors"
         title="Share this challenge"
         aria-label="Share this challenge"
       >

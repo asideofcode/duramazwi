@@ -92,6 +92,18 @@ const fuse = new Fuse(enhancedSearchData, {
   threshold: 0.1, // Adjust threshold for fuzziness
 });
 
+const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+// Best first: the word itself, then a meaning that is exactly this, then a meaning that mentions it
+const findDirect = (wanted) => {
+  const exact = findForm(wanted);
+  const sameMeaning = englishIndex.filter((e) => e.meanings.includes(wanted)).map((e) => e.item);
+  const mention = new RegExp(`(^|[^a-z'])${escapeRegExp(wanted)}($|[^a-z'])`);
+  const mentioned = wanted.length > 1 ? englishIndex.filter((e) => mention.test(e.text)).map((e) => e.item) : [];
+  const direct = [...exact, ...sameMeaning, ...mentioned];
+  return direct.length ? direct : takeApart(wanted);
+};
+
 /**
  * Data Service
  */
@@ -105,16 +117,39 @@ const dataService = {
     const wanted = normalise(query || "");
     if (!wanted) return [];
 
-    // Best first: the word itself, then a meaning that is exactly this, then a meaning that mentions it
-    const exact = findForm(wanted);
-    const sameMeaning = englishIndex.filter((e) => e.meanings.includes(wanted)).map((e) => e.item);
-    const mention = new RegExp(`(^|[^a-z'])${wanted.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}($|[^a-z'])`);
-    const mentioned = wanted.length > 1 ? englishIndex.filter((e) => mention.test(e.text)).map((e) => e.item) : [];
-    const direct = [...exact, ...sameMeaning, ...mentioned];
-
-    const inside = direct.length ? [] : takeApart(wanted);
     const similar = fuse.search(wanted).map((result) => result.item);
-    return [...new Set([...direct, ...inside, ...similar])];
+    return [...new Set([...findDirect(wanted), ...similar])];
+  },
+
+  /**
+   * Search split into groups for the results page. Short queries only match the
+   * start of a word, so "ok" doesn't find "cook" or "smoke".
+   * @param {string} query - The search query.
+   * @returns {{direct: Array, startsWith: Array, similar: Array}}
+   */
+  searchGrouped(query) {
+    const wanted = normalise(query || "");
+    if (!wanted) return { direct: [], startsWith: [], similar: [] };
+
+    const seen = new Set();
+    const unseen = (items) => items.filter((item) => !seen.has(item) && seen.add(item));
+
+    const direct = unseen(findDirect(wanted));
+    if (wanted.length > 3) {
+      return { direct, startsWith: [], similar: unseen(fuse.search(wanted).map((result) => result.item)) };
+    }
+
+    // "k" and "ku" would match the ku- form of every verb, so those only look at the words themselves
+    const forms = (item) => (wanted.length > 2 ? item.searchTerms : [item.word, ...otherForms(item)]);
+    const startsWith = unseen(
+      enhancedSearchData.filter((item) => forms(item).some((form) => normalise(form).startsWith(wanted)))
+    ).sort((a, b) => a.word.localeCompare(b.word));
+
+    const startsWord = new RegExp(`(^|[^a-z'])${escapeRegExp(wanted)}`);
+    const similar = wanted.length > 1
+      ? unseen(englishIndex.filter((e) => startsWord.test(e.text)).map((e) => e.item))
+      : [];
+    return { direct, startsWith, similar };
   },
 
   /**

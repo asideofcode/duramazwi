@@ -150,9 +150,9 @@ export default async function DetailsPage({
         </div>
       </header>
       {wordDetails && wordDetails.length > 0 ? (
-        <div className="">
+        <div className="pt-4">
           {wordDetails.map((word: DictionaryEntry, index: number) => (
-            <div key={index} className="mb-12">
+            <div key={index} className="mb-12 last:mb-0">
               <DictionaryEntryClean entry={word} audioRecords={audioRecords} />
             </div>
           ))}

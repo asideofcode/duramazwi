@@ -4,15 +4,22 @@ import { useEffect, useState } from "react";
 import SvgIcon from "@/component/icons/svg-icon";
 
 interface ChromeShareButtonProps {
-  compact?: boolean;
   className?: string;
 }
 
 export default function ChromeShareButton({
-  compact = false,
   className = "",
 }: ChromeShareButtonProps) {
   const [copied, setCopied] = useState(false);
+  const [isStandalone, setIsStandalone] = useState(false);
+
+  // Only needed when the app runs without a browser address bar
+  useEffect(() => {
+    setIsStandalone(
+      window.matchMedia("(display-mode: standalone)").matches ||
+        (navigator as Navigator & { standalone?: boolean }).standalone === true,
+    );
+  }, []);
   const [feedback, setFeedback] = useState<"copied" | "shared" | null>(null);
 
   useEffect(() => {
@@ -65,21 +72,19 @@ export default function ChromeShareButton({
         ? "Shared"
         : "Share this page";
 
+  if (!isStandalone) return null;
+
   return (
-    <div className={`relative inline-flex items-center ${className}`}>
+    <div data-share className={`relative inline-flex items-center ${className}`}>
       <button
         type="button"
         onClick={handleShare}
-        className={`inline-flex items-center justify-center rounded-md text-[var(--color-muted)] transition-colors hover:bg-[var(--color-surface)] hover:text-[var(--color-primary)] select-none ${
-          compact ? "h-10 w-10 p-2" : "h-10 w-10 p-2 md:h-auto md:w-auto md:px-3 md:py-2"
-        }`}
+        className="nav-icon-button"
         aria-label={label}
         title={label}
       >
         <SvgIcon
-          className={`h-5 w-5 transition-transform duration-200 hover:scale-110 ${
-            compact ? "" : "md:h-4 md:w-4"
-          }`}
+          className="h-5 w-5"
           variant="default"
           icon="Share"
         />

@@ -39,20 +39,20 @@ export default function SocialLinks({
       username: "@shonadictionary",
       url: "https://instagram.com/shonadictionary",
       icon: InstagramIcon,
-      color: "text-[var(--color-accent)] hover:text-[var(--color-primary)]",
+      color: "text-[var(--color-primary)] hover:text-[var(--color-primary-hover)]",
     },
     {
       name: "TikTok",
       username: "@shonadictionary",
       url: "https://tiktok.com/@shonadictionary",
       icon: TikTokIcon,
-      color: "text-[var(--color-accent)] hover:text-[var(--color-primary)]",
+      color: "text-[var(--color-primary)] hover:text-[var(--color-primary-hover)]",
     },
   ];
 
   if (variant === "compact") {
     return (
-      <div className={`flex items-center gap-3 ${className}`}>
+      <div className={`-mx-2 flex items-center gap-1 ${className}`}>
         {socials.map((social) => {
           const Icon = social.icon;
           return (
@@ -61,11 +61,11 @@ export default function SocialLinks({
               href={social.url}
               target="_blank"
               rel="noopener noreferrer"
-              className={`transition-colors ${social.color}`}
+              className={`rounded-lg p-2 transition-colors hover:bg-[var(--color-hover)] ${social.color}`}
               aria-label={`Follow us on ${social.name}`}
               title={`Follow us on ${social.name}`}
             >
-              <Icon className="w-7 h-7" />
+              <Icon className="w-6 h-6" />
             </a>
           );
         })}
@@ -107,7 +107,7 @@ export default function SocialLinks({
             href={social.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-3 px-4 py-3 bg-[var(--color-surface-raised)] rounded-lg border text-[--color-accent] border-[var(--color-border)] hover:border-[var(--color-primary)] transition-all hover:shadow-[var(--shadow-card)] group"
+            className="flex items-center gap-3 px-4 py-3 bg-[var(--color-surface-raised)] rounded-lg border border-[var(--color-border)] hover:border-[var(--color-primary)] transition-all hover:shadow-[var(--shadow-card)] group"
           >
             <Icon className="w-6 h-6 transition-colors text-[var(--color-muted)] group-hover:text-[var(--color-primary)]" />
             <div className="flex-1">
@@ -119,7 +119,7 @@ export default function SocialLinks({
               </div>
             </div>
             <svg
-              className="w-4 h-4 text-[var(--color-muted)] group-hover:text-[var(--color-accent)] transition-colors"
+              className="w-4 h-4 text-[var(--color-muted)] group-hover:text-[var(--color-primary-hover)] transition-colors"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"

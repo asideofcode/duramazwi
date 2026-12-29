@@ -191,7 +191,7 @@ export default async function DailyChallengePage({
     const targetDate = dateOverride || getTodayInTimezone(clientTimezone);
 
     return (
-      <div className="min-h-screen">
+      <div>
         <BreadcrumbStructuredData
           breadcrumbs={createBreadcrumbs.dailyChallenge()}
         />
@@ -211,7 +211,7 @@ export default async function DailyChallengePage({
           <div className="theme-card rounded-lg p-8 text-center">
             {/* Animated Icon */}
             <div className="mb-8 relative text-center">
-              <div className="w-32 h-32 mx-auto bg-[var(--color-primary)] rounded-full flex items-center justify-center shadow-2xl animate-pulse">
+              <div className="w-32 h-32 mx-auto bg-[var(--color-primary-fill)] rounded-full flex items-center justify-center shadow-2xl animate-pulse">
                 <svg
                   className="w-16 h-16 text-[var(--color-hero-text)]"
                   fill="currentColor"
@@ -226,15 +226,15 @@ export default async function DailyChallengePage({
               </div>
               {/* Floating sparkles */}
               <div className="absolute -top-2 -right-2 w-6 h-6 bg-[var(--color-accent)] rounded-full animate-bounce delay-100"></div>
-              <div className="absolute -bottom-2 -left-2 w-4 h-4 bg-[var(--color-danger)] rounded-full animate-bounce delay-300"></div>
-              <div className="absolute top-4 -left-4 w-3 h-3 bg-[var(--color-primary)] rounded-full animate-bounce delay-500"></div>
+              <div className="absolute -bottom-2 -left-2 w-4 h-4 bg-[var(--color-danger-fill)] rounded-full animate-bounce delay-300"></div>
+              <div className="absolute top-4 -left-4 w-3 h-3 bg-[var(--color-primary-fill)] rounded-full animate-bounce delay-500"></div>
             </div>
 
             <h2 className="text-4xl font-bold text-[var(--color-primary)] mb-4 text-center">
               <span className="inline-flex items-center justify-center gap-2">
                 A fun challenge is on its way!
                 <InlineIcon
-                  className="h-8 w-8 text-[var(--color-accent)]"
+                  className="h-8 w-8 text-[var(--color-accent-text)]"
                   name="sparkle"
                 />
               </span>
@@ -265,7 +265,7 @@ export default async function DailyChallengePage({
                 </div>
                 <div className="flex items-center space-x-2">
                   <InlineIcon
-                    className="h-5 w-5 text-[var(--color-accent)]"
+                    className="h-5 w-5 text-[var(--color-accent-text)]"
                     name="music"
                   />
                   <span className="text-[var(--color-muted)]">
@@ -285,7 +285,7 @@ export default async function DailyChallengePage({
             </div>
 
             {/* Countdown or motivational message */}
-            <div className="bg-[var(--color-primary)] text-[var(--color-hero-text)] rounded-lg p-4 mb-6">
+            <div className="bg-[var(--color-primary-fill)] text-[var(--color-hero-text)] rounded-lg p-4 mb-6">
               <p className="font-medium inline-flex items-center gap-2">
                 <InlineIcon
                   className="h-5 w-5 text-[var(--color-accent)]"
@@ -302,7 +302,7 @@ export default async function DailyChallengePage({
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Link
                 href="/"
-                className="px-6 py-3 theme-button-accent hover:brightness-95 rounded-lg font-medium transition-colors shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 hover:bg-[var(--color-primary)] hover:text-white
+                className="px-6 py-3 theme-button-accent hover:brightness-95 rounded-lg font-medium transition-colors shadow-lg hover:shadow-xl transform hover:-translate-y-0.5
                 "
               >
                 <span className="inline-flex items-center gap-2">
@@ -313,7 +313,7 @@ export default async function DailyChallengePage({
               <Link
                 scroll={false}
                 href="/random"
-                className="px-6 py-3 theme-button-accent hover:brightness-95 rounded-lg font-medium transition-colors shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 hover:bg-[var(--color-primary)] hover:text-[var(--color-accent)]
+                className="px-6 py-3 theme-button-accent hover:brightness-95 rounded-lg font-medium transition-colors shadow-lg hover:shadow-xl transform hover:-translate-y-0.5
               "
               >
                 <span className="inline-flex items-center gap-2">
@@ -353,7 +353,7 @@ export default async function DailyChallengePage({
     dateOverride && !isToday(dateOverride, clientTimezone);
 
   return (
-    <div className="min-h-screen">
+    <div>
       <BreadcrumbStructuredData
         breadcrumbs={createBreadcrumbs.dailyChallenge()}
       />

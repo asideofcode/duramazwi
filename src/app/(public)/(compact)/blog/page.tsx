@@ -24,7 +24,7 @@ const blogPosts = [
 
 export default function BlogPage() {
   return (
-    <div className="min-h-screen">
+    <div>
       {/* Search Bar */}
       <header>
         <div id="search-bar">
