@@ -36,20 +36,6 @@ interface DictionaryEntryCleanProps {
   className?: string;
 }
 
-const getPartOfSpeechColor = (partOfSpeech: string): string => {
-  const colors: { [key: string]: string } = {
-    'noun': 'bg-[var(--color-danger)] text-white border-[var(--color-danger)]',
-    'verb': 'bg-[var(--color-danger)] text-white border-[var(--color-danger)]',
-    'adjective': 'bg-[var(--color-danger)] text-white border-[var(--color-danger)]',
-    'adverb': 'bg-[var(--color-danger)] text-white border-[var(--color-danger)]',
-    'conjunction': 'bg-[var(--color-danger)] text-white border-[var(--color-danger)]',
-    'preposition': 'bg-[var(--color-danger)] text-white border-[var(--color-danger)]',
-    'interjection': 'bg-[var(--color-danger)] text-white border-[var(--color-danger)]',
-    'pronoun': 'bg-[var(--color-danger)] text-white border-[var(--color-danger)]',
-  };
-  return colors[partOfSpeech] || 'bg-[var(--color-danger)] text-white border-[var(--color-danger)]';
-};
-
 // Helper function to format word display - now just returns the base word for detail view
 const formatWordDisplay = (word: string, meanings: Meaning[]) => {
   // For detail view, always show just the base word at the top
@@ -103,11 +89,11 @@ export default function DictionaryEntryClean({
       {/* Word Header */}
       <div className="space-y-2">
         <div className="space-y-1">
-          <span className="text-lg text-[var(--color-muted)] font-medium">
+          <span className="text-base text-[var(--color-muted)] font-medium">
             Meaning of:
           </span>
-          <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-            <h1 className="text-3xl font-bold leading-tight">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+            <h1 className="text-4xl font-extrabold leading-tight break-words">
               {wordDisplay.hasPrefix ? (
                 <>
                   <span className="text-[var(--color-primary)] dark:text-[var(--color-text)] font-medium">
@@ -165,7 +151,7 @@ export default function DictionaryEntryClean({
               {entry.related.map((word, index) => (
                 <React.Fragment key={word}>
                   {index > 0 && ', '}
-                  <Link href={`/word/${encodeURIComponent(word)}`} className="underline text-[var(--color-text)]">
+                  <Link href={`/word/${encodeURIComponent(word)}`} className="theme-link underline">
                     {word}
                   </Link>
                 </React.Fragment>
@@ -176,15 +162,12 @@ export default function DictionaryEntryClean({
       ) : null}
 
       {/* Meanings */}
-      <div className="space-y-6">
+      <div className="divide-y divide-[var(--color-border)]">
         {entry.meanings.map((meaning, meaningIndex) => (
-          <div key={meaningIndex} className="space-y-4">
+          <div key={meaningIndex} className="space-y-3 py-6 first:pt-0 last:pb-0">
             {/* Part of Speech Badge with Word Form */}
             <div className="flex items-center space-x-3">
-              <span className={`
-                inline-flex items-center px-3 py-1 rounded-full text-sm font-medium border
-                ${getPartOfSpeechColor(meaning.partOfSpeech)}
-              `}>
+              <span className="pos-tag px-2.5 py-0.5 text-sm">
                 {meaning.partOfSpeech}
               </span>
               
@@ -193,22 +176,12 @@ export default function DictionaryEntryClean({
                 const wordForm = formatWordForMeaning(entry.word, meaning.partOfSpeech);
                 return (
                   <div className="flex items-center space-x-2">
-                    <div className="text-lg font-semibold">
-                      {wordForm.hasPrefix ? (
-                        <>
-                          <span className="text-[var(--color-primary)] dark:text-[var(--color-text)] font-medium">
-                            {wordForm.prefix}
-                          </span>
-                          <span className="text-[var(--color-primary)] dark:text-[var(--color-text)]">
-                            {wordForm.word}
-                          </span>
-                        </>
-                      ) : (
-                        <span className="text-[var(--color-primary)] dark:text-[var(--color-text)]">
-                          {wordForm.word}
-                        </span>
-                      )}
-                    </div>
+                    {wordForm.hasPrefix && (
+                      <div className="text-lg font-semibold text-[var(--color-primary)] dark:text-[var(--color-text)]">
+                        <span className="font-medium">{wordForm.prefix}</span>
+                        <span>{wordForm.word}</span>
+                      </div>
+                    )}
                     <StaticAudioPlayer
                       recordings={getAudioForLevel('meaning', `meaning-${meaningIndex}`)}
                       className="ml-2"
@@ -219,19 +192,22 @@ export default function DictionaryEntryClean({
             </div>
 
             {/* Definitions */}
-            <div className="space-y-4">
+            <div className="space-y-5">
               {meaning.definitions.map((definition, defIndex) => (
-                <div key={defIndex} className="space-y-3">
+                <div key={defIndex} className="max-w-2xl space-y-3">
                   {/* Definition Text */}
-                  <div className="text-lg text-[var(--color-text)] leading-relaxed">
+                  <div className="text-xl font-medium text-[var(--color-text)] leading-relaxed">
+                    {meaning.definitions.length > 1 && (
+                      <span className="mr-2 text-[var(--color-muted)]">{defIndex + 1}.</span>
+                    )}
                     {definition.definition}
                   </div>
 
                   {/* Examples */}
                   {showExamples && definition.examples && definition.examples.length > 0 && (
-                    <div className="space-y-2 ml-4">
+                    <div className="space-y-3 border-l-2 border-[var(--color-border)] pl-4">
                       {definition.examples.map((example, exampleIndex) => (
-                        <div key={exampleIndex} className="space-y-1">
+                        <div key={exampleIndex} className="space-y-0.5">
                           {/* Shona Example with Audio - Stack on mobile, inline on desktop */}
                           <div className="flex flex-col sm:flex-row sm:items-center gap-2">
                             <div className="text-[var(--color-text)] italic font-medium">
@@ -242,7 +218,7 @@ export default function DictionaryEntryClean({
                             />
                           </div>
                           {/* English Translation */}
-                          <div className="text-[var(--color-muted)] italic">
+                          <div className="text-[var(--color-muted)]">
                             "{example.english}"
                           </div>
                         </div>
@@ -293,14 +269,11 @@ export function DictionaryEntryCompact({
             className={`space-y-2 ${index > 0 ? 'pt-3 border-t border-[var(--color-border)] border-dashed' : ''} ${!isLast ? 'pb-3' : ''}`}
           >
             {/* Word and Part of Speech */}
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
               <h3 className="text-xl font-bold">
                 <span className="text-[var(--color-primary)] dark:text-[var(--color-text)]">{entry.word}</span>
               </h3>
-              <span className={`
-                inline-flex items-center px-2 py-1 rounded-full text-xs font-medium border
-                ${getPartOfSpeechColor(firstMeaning.partOfSpeech)}
-              `}>
+              <span className="pos-tag px-2 text-xs">
                 {firstMeaning.partOfSpeech}
               </span>
               {isVerbMeaning(firstMeaning) && (

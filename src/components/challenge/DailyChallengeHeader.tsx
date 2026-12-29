@@ -45,7 +45,7 @@ export default function DailyChallengeHeader({ date }: DailyChallengeHeaderProps
             {isToday && (
               <a
                 href={`/challenge/daily?date=${yesterdayString}`}
-                className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-[var(--color-primary)] hover:text-[var(--color-accent)] hover:bg-[var(--color-surface)] rounded-md transition-colors"
+                className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-[var(--color-primary)] hover:text-[var(--color-primary-hover)] hover:bg-[var(--color-surface)] rounded-md transition-colors"
                 title="View yesterday's challenge"
               >
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -57,7 +57,7 @@ export default function DailyChallengeHeader({ date }: DailyChallengeHeaderProps
             {!isToday && (
               <a
                 href="/challenge/daily"
-                className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-[var(--color-primary)] hover:text-[var(--color-accent)] hover:bg-[var(--color-surface)] rounded-md transition-colors"
+                className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-[var(--color-primary)] hover:text-[var(--color-primary-hover)] hover:bg-[var(--color-surface)] rounded-md transition-colors"
                 title="View today's challenge"
               >
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

@@ -8,12 +8,14 @@ interface SimpleSearchBarProps {
   placeholder?: string;
   className?: string;
   initialQuery?: string;
+  variant?: "default" | "hero";
 }
 
 export default function SimpleSearchBar({
   placeholder = "Search Shona meanings or get translations.",
-  className = "",
-  initialQuery = ""
+  className = "mb-6",
+  initialQuery = "",
+  variant = "default"
 }: SimpleSearchBarProps) {
   const [query, setQuery] = useState(initialQuery);
   const router = useRouter();
@@ -52,12 +54,13 @@ export default function SimpleSearchBar({
   };
 
   return (
-    <form onSubmit={handleSearch} className={`mb-6 ${className}`}>
-      <div className="theme-input flex">
+    <form onSubmit={handleSearch} className={className} role="search">
+      <div className={`theme-input search-field flex ${variant === "hero" ? "search-field-hero" : ""}`}>
         <input
           ref={inputRef}
           type="search"
-          className="peer w-full bg-[var(--color-surface-raised)] outline-none placeholder:text-sm text-[var(--color-text)] placeholder:text-[var(--color-placeholder)]"
+          aria-label="Search Shona dictionary"
+          className="peer w-full min-w-0 bg-transparent outline-none placeholder:text-sm sm:placeholder:text-base text-[var(--color-text)] placeholder:text-[var(--color-placeholder)]"
           placeholder={placeholder}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
@@ -68,10 +71,16 @@ export default function SimpleSearchBar({
         <button
           type="submit"
           onClick={handleButtonClick}
-          className="h-6 w-6 text-[var(--color-primary)]"
+          className={
+            variant === "hero"
+              ? "theme-button-accent flex h-11 shrink-0 items-center justify-center gap-2 rounded-lg px-3 font-semibold transition-colors sm:px-5"
+              : "flex h-8 w-8 shrink-0 items-center justify-center text-[var(--color-primary)]"
+          }
           title="Search word"
+          aria-label="Search word"
         >
           <SvgIcon icon="Search" />
+          {variant === "hero" && <span className="hidden sm:inline">Search</span>}
         </button>
       </div>
     </form>

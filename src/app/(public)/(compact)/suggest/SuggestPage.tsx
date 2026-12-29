@@ -10,7 +10,7 @@ export default function SuggestPage() {
 
   return (
     <>
-      <h1 className="text-3xl font-bold text-[var(--color-text)] mb-2">
+      <h1 className="text-3xl font-bold text-[var(--color-primary)] dark:text-[var(--color-text)] mb-2">
         Make a suggestion
       </h1>
       <p className="text-base text-[var(--color-muted)] mb-4">
@@ -94,7 +94,7 @@ function SuggestionForm({ onSubmit }: any) {
   const isFormValid = word.trim() && definition.trim();
 
   const suggestedWordClassList =
-    "theme-input w-full p-2 rounded peer bg-surface outline-none placeholder:text-sm theme-text-sub1";
+    "theme-input w-full peer outline-none placeholder:text-sm placeholder:text-[var(--color-placeholder)] text-[var(--color-text)]";
   return (
     <form onSubmit={handleSubmit} className="mb-4 rounded ">
       <div className="mb-4">
@@ -153,9 +153,9 @@ function SuggestionForm({ onSubmit }: any) {
             ? "Submit your word suggestion"
             : "Please fill in all required fields"
         }
-        className={`px-6 py-2 rounded font-medium transition-colors ${
+        className={`px-6 py-2 rounded-lg font-medium transition-colors ${
           isFormValid
-            ? "theme-button-accent hover:brightness-95  hover:text-[var(--color-accent)] hover:bg-[var(--color-primary)]"
+            ? "theme-button-accent hover:brightness-95"
             : "bg-[var(--color-border)] text-[var(--color-muted)] cursor-not-allowed"
         }`}
       >

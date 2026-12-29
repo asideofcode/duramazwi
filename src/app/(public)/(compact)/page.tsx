@@ -6,12 +6,9 @@ import Link from "next/link";
 import WebsiteStructuredData from "@/component/website-structured-data.component";
 import SvgIcon from "@/component/icons/svg-icon";
 import { IoLanguage } from "react-icons/io5";
-import { CiBookmark } from "react-icons/ci";
 import dataService from "@/services/dataService";
 import { createMetadata } from "@/utils/metadata";
 import { wordWithInfinitive } from "@/utils/wordForms";
-import SocialLinks from "@/components/SocialLinks";
-import InlineIcon from "@/components/InlineIcon";
 
 export const dynamic = "force-dynamic"; // Need dynamic for search params
 
@@ -45,7 +42,9 @@ export async function generateMetadata({
 
   if (searchQuery) {
     // Check if we have results for this search
-    const searchResults = dataService.search(searchQuery);
+    const { direct, startsWith, similar } =
+      dataService.searchGrouped(searchQuery);
+    const searchResults = [...direct, ...startsWith, ...similar];
 
     if (searchResults && searchResults.length > 0) {
       const firstResult = searchResults[0];
@@ -92,7 +91,7 @@ export default async function HomePage({
       <WebsiteStructuredData />
       {/* Animated Header - transitions between full hero and compact search */}
       <header
-        className={`transition-all duration-500 ease-in-out ${searchQuery ? "py-0 mb-0" : "mb-10"}`}
+        className={`transition-all duration-500 ease-in-out ${searchQuery ? "py-0 mb-0" : "mb-8"}`}
       >
         {searchQuery ? (
           <div className="mx-auto w-full transition-all duration-500 ease-in-out">
@@ -101,104 +100,61 @@ export default async function HomePage({
             </div>
           </div>
         ) : (
-          <div className="overflow-hidden rounded-[2rem] border border-[var(--color-border)] bg-[var(--color-surface)] shadow-[var(--shadow-soft)]">
-            <div className="relative overflow-hidden bg-[var(--color-primary)] px-6 py-8 text-[var(--color-hero-text)] sm:px-8 sm:py-10">
-              <div className="absolute right-0 top-0 h-36 w-36 rounded-bl-full bg-[var(--color-accent)]" />
-              <div className="absolute bottom-0 left-0 h-20 w-20 rounded-tr-full bg-[var(--color-danger)]" />
+          <div className="relative overflow-hidden rounded-3xl bg-[var(--color-primary-fill)] px-5 py-7 text-[var(--color-hero-text)] shadow-[var(--shadow-soft)] sm:p-10 md:pb-12">
+            <div
+              aria-hidden="true"
+              className="absolute right-0 top-0 h-20 w-20 rounded-bl-full bg-[var(--color-accent)] md:h-32 md:w-32"
+            />
+            <div
+              aria-hidden="true"
+              className="absolute bottom-0 left-0 h-12 w-12 rounded-tr-full bg-[var(--color-danger-fill)]"
+            />
 
-              <div className="relative z-10 flex flex-col gap-8 md:flex-row md:items-center md:justify-between">
-                <div className="text-left">
-                  <div className="theme-hero-pill mb-4 inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium backdrop-blur">
-                    <span aria-hidden="true">
-                      <IoLanguage />
-                    </span>
-                    <span>English ↔ ChiShona</span>
-                  </div>
-                  <h1 className="text-4xl font-black tracking-normal md:text-6xl capitalize">
-                    Shona dictionary
-                  </h1>
-                  <p className="mt-3 max-w-xl text-lg leading-relaxed text-[var(--color-hero-text)]/90">
-                    Explore the meanings of Shona words or find Shona
-                    equivalents for English words.
-                  </p>
+            <div className="relative z-10 grid gap-7 md:grid-cols-[minmax(0,1fr)_16rem] md:items-center md:gap-10">
+              <div>
+                <div className="theme-hero-pill mb-4 inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-medium">
+                  <span aria-hidden="true">
+                    <IoLanguage />
+                  </span>
+                  <span>English ↔ ChiShona</span>
                 </div>
-
-                {randomHeroWord && (
-                  <Link
-                    href={`/word/${encodeURIComponent(randomHeroWord.word)}`}
-                    className="w-full max-w-sm rotate-[-2deg] rounded-3xl border border-[var(--color-border)] bg-[var(--color-background)] p-5 text-[var(--color-text)] shadow-[var(--shadow-card)] transition-transform duration-300 hover:rotate-0 focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)] dark:bg-[var(--color-surface)] md:w-72"
-                    title={`View definition of "${randomHeroWord.word}"`}
-                    aria-label={`View random word "${randomHeroWord.word}"`}
-                  >
-                    <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-full border border-[var(--color-border)] bg-[var(--color-surface-raised)] text-[var(--color-primary)]">
-                      <span aria-hidden="true" className="text-xl">
-                        <CiBookmark />
-                      </span>
-                    </div>
-                    <p className="text-sm font-semibold uppercase tracking-wider text-[var(--color-muted)] dark:text-[var(--color-primary)]">
-                      Random word
-                    </p>
-                    <p className="text-3xl font-black text-[var(--color-primary)] dark:text-[var(--color-text)]">
-                      {randomHeroWord.word}
-                    </p>
-                    <p className="mt-1 line-clamp-2 text-[var(--color-muted)]">
-                      {randomHeroWord.definition}
-                    </p>
-                    <p className="mt-4 inline-flex rounded-full text-[var(--color-accent)] px-3 py-1 text-sm font-semibold ">
-                      Refreshes every 2 hours
-                    </p>
-                  </Link>
-                )}
-              </div>
-            </div>
-
-            <div className="px-4 pb-6 pt-5 sm:px-8">
-              <div className="mx-auto max-w-2xl">
-                <div id="search-bar">
+                <h1 className="max-w-sm text-4xl font-black capitalize leading-[1.1] md:text-[3.25rem]">
+                  Shona dictionary
+                </h1>
+                <p className="mt-3 max-w-md text-base leading-relaxed sm:text-lg">
+                  Explore the meanings of Shona words or find Shona equivalents
+                  for English words.
+                </p>
+                <div id="search-bar" className="mt-6">
                   <SimpleSearchBar
                     initialQuery={searchQuery}
-                    className="mb-4"
+                    variant="hero"
+                    placeholder="Search Shona or English"
+                    className=""
                   />
                 </div>
               </div>
 
-              <div className="flex flex-row flex-wrap justify-center items-center gap-1 sm:gap-2 text-base">
+              {randomHeroWord && (
                 <Link
-                  href="/browse"
-                  className="text-[var(--color-primary)] hover:text-[var(--color-accent)] hover:bg-[var(--color-primary)] transition-colors duration-200 px-2 py-1 rounded-md"
-                  title="Browse all dictionary entries"
-                  aria-label="Browse all dictionary entries"
+                  href={`/word/${encodeURIComponent(randomHeroWord.word)}`}
+                  className="block rounded-2xl border border-[var(--color-border)] bg-[var(--color-background)] p-5 text-[var(--color-text)] shadow-[var(--shadow-card)] transition-transform duration-300 hover:rotate-0 focus-visible:outline-[var(--color-accent)] dark:bg-[var(--color-surface)] md:rotate-[-2deg]"
+                  title={`View definition of "${randomHeroWord.word}"`}
                 >
-                  Browse all entries
+                  <p className="text-xs font-semibold uppercase tracking-wider text-[var(--color-muted)] dark:text-[var(--color-primary)]">
+                    Random word
+                  </p>
+                  <p className="mt-1 break-words text-2xl font-black text-[var(--color-primary)] dark:text-[var(--color-text)] md:text-3xl">
+                    {randomHeroWord.word}
+                  </p>
+                  <p className="mt-1 line-clamp-2 text-[var(--color-muted)] md:line-clamp-3">
+                    {randomHeroWord.definition}
+                  </p>
+                  <p className="mt-3 text-sm font-medium text-[var(--color-accent-text)]">
+                    Refreshes every 2 hours
+                  </p>
                 </Link>
-                <span className="text-[var(--color-border)] text-sm">•</span>
-                <Link
-                  href="/random"
-                  className="text-[var(--color-primary)] hover:text-[var(--color-accent)] hover:bg-[var(--color-primary)] transition-colors duration-200 px-2 py-1 rounded-md"
-                  title="Get a random Shona word"
-                  aria-label="Get a random Shona word"
-                >
-                  Random word
-                </Link>
-                <span className="text-[var(--color-border)] text-sm">•</span>
-                <Link
-                  href="/suggest"
-                  className="text-[var(--color-primary)] hover:text-[var(--color-accent)] hover:bg-[var(--color-primary)] transition-colors duration-200 px-2 py-1 rounded-md"
-                  title="Suggest a new word for the dictionary"
-                  aria-label="Suggest a new word for the dictionary"
-                >
-                  Suggest a word
-                </Link>
-                <span className="text-[var(--color-border)] text-sm">•</span>
-                <Link
-                  href="/challenge/daily"
-                  className="text-[var(--color-primary)] hover:text-[var(--color-accent)] hover:bg-[var(--color-primary)] transition-colors duration-200 px-2 py-1 rounded-md"
-                  title="Take the daily challenge"
-                  aria-label="Take the daily challenge"
-                >
-                  Daily Shona Challenge
-                </Link>
-              </div>
+              )}
             </div>
           </div>
         )}
@@ -232,148 +188,147 @@ export default async function HomePage({
   );
 }
 
+// Sample featured words - you can make this dynamic later
+const featuredWords = [
+  "adhiresi",
+  "aina",
+  "aini",
+  "aisi",
+  "bako",
+  "chitima",
+  "gumbeze",
+  "mweya",
+];
+
+// "Train; a series of..." -> "Train"
+function getShortMeaning(word: string) {
+  const details = dataService.getWordDetails(word);
+  const firstEntry = Array.isArray(details) ? details[0] : null;
+  const definition: string | undefined =
+    firstEntry?.meanings?.[0]?.definitions?.[0]?.definition;
+  return definition?.split(/[;,.]/)[0].trim();
+}
+
+function ArrowIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      className="h-5 w-5 transition-transform group-hover:translate-x-1"
+      fill="none"
+      stroke="currentColor"
+      viewBox="0 0 24 24"
+    >
+      <path
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth={2}
+        d="M13 7l5 5m0 0l-5 5m5-5H6"
+      />
+    </svg>
+  );
+}
+
 function WelcomeContent() {
   return (
-    <div className="max-w-4xl mx-auto">
-      {/* Daily Challenge Card - Prominent and Inviting */}
+    <div className="space-y-12">
       <Link
         href="/challenge/daily"
-        className="block mb-8 group hover:underline hover:text-[--color-accent] text-white"
+        className="group flex flex-col gap-5 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 transition-colors hover:border-[var(--color-primary)] sm:p-6 md:flex-row md:items-center md:gap-6"
       >
-        <div className="relative overflow-hidden bg-[var(--color-primary)] rounded-2xl p-8 shadow-xl hover:shadow-2xl transition-all duration-300 transform hover:scale-[1.02]">
-          {/* Animated background pattern */}
-          <div className="absolute inset-0 opacity-10">
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_120%,rgba(255,255,255,0.3),transparent)]"></div>
-          </div>
-
-          <div className="relative flex items-center justify-between">
-            <div className="flex-1">
-              <div className="flex items-center gap-3 mb-3">
-                <span
-                  aria-hidden="true"
-                  className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[var(--color-accent)] text-[#1B1B1B] shadow-[var(--shadow-card)]"
-                >
-                  <SvgIcon className="h-8 w-8" icon="Trophy" />
-                </span>
-                <div>
-                  <h2 className="text-3xl font-bold  mb-1">
-                    Daily Shona Challenge
-                  </h2>
-                  <p className=" text-lg">Test your Shona knowledge today!</p>
-                </div>
-              </div>
-              <p className="text-lg mb-4 max-w-xl">
-                Take on fun challenges to improve your vocabulary. New
-                challenges every day!
-              </p>
-              <div className="inline-flex items-center gap-2 theme-button-accent px-4 py-2 rounded-lg font-semibold group-hover:brightness-95 transition-colors border">
-                <span>Start Challenge</span>
-                <svg
-                  className="w-5 h-5 transform group-hover:translate-x-1 transition-transform"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M13 7l5 5m0 0l-5 5m5-5H6"
-                  />
-                </svg>
-              </div>
-            </div>
-
-            {/* Decorative elements */}
-            <div className="hidden md:block">
-              <InlineIcon
-                className="h-20 w-20 opacity-20 transform rotate-12 text-[var(--color-hero-text)]"
-                name="flash"
-              />
-            </div>
+        <div className="flex flex-1 items-start gap-4 sm:items-center sm:gap-5">
+          <span
+            aria-hidden="true"
+            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[var(--color-accent)] text-[#1B1B1B] sm:h-14 sm:w-14"
+          >
+            <SvgIcon className="h-7 w-7 sm:h-8 sm:w-8" icon="Trophy" />
+          </span>
+          <div>
+            <h2 className="text-xl font-bold text-[var(--color-primary)] dark:text-[var(--color-text)] sm:text-2xl">
+              Daily Shona Challenge
+            </h2>
+            <p className="mt-1 text-[var(--color-muted)]">
+              Test your Shona knowledge today! Take on fun challenges to
+              improve your vocabulary. New challenges every day!
+            </p>
           </div>
         </div>
+        <span className="theme-button-accent inline-flex shrink-0 items-center justify-center gap-2 rounded-lg px-5 py-2.5 font-semibold transition-colors">
+          Start Challenge
+          <ArrowIcon />
+        </span>
       </Link>
 
-      <h2 className="text-2xl font-bold text-[var(--color-primary)] mb-6">
-        Explore the Shona Dictionary
-      </h2>
-
-      <div className="space-y-6 text-lg text-[var(--color-muted)] mb-8 leading-relaxed">
-        <p>
-          Welcome to our growing repository of words from the rich and vibrant
-          Shona lexicon. This project is a community-driven effort to document
-          and celebrate the language.
-        </p>
-        {/* Social Media Links */}
-        <div className="mb-6 text-center">
-          <div className="flex justify-center  mb-2">
-            <SocialLinks variant="compact" />
-          </div>
-          <h3 className="text-sm font-medium text-[var(--color-muted)] underline">
-            Follow us for daily Shona content
-          </h3>
-        </div>
-        <p>
-          Our ambition is to build the most comprehensive dataset of Shona
-          words, making it a valuable resource for speakers and learners alike.
-        </p>
-        <p>
-          <Link
-            href="/suggest"
-            className="text-[var(--color-primary)] hover:text-[var(--color-accent)] underline font-medium"
-            title="Contribute to the dictionary"
-            aria-label="Contribute to the dictionary"
+      <section
+        aria-labelledby="featured-words"
+        className="rounded-2xl border border-[var(--color-border)] p-5 sm:p-6"
+      >
+        <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+          <h2
+            id="featured-words"
+            className="text-2xl font-bold text-[var(--color-primary)] dark:text-[var(--color-text)]"
           >
-            Your suggestions
-          </Link>{" "}
-          play a vital role in shaping this project. Contribute today and be
-          part of the journey!
-        </p>
-      </div>
-
-      {/* Featured Words Preview */}
-      <div className="bg-[var(--color-surface)] border border-[var(--color-border)] rounded-lg p-6 shadow-[var(--shadow-card)]">
-        <h3 className="text-xl font-semibold text-[var(--color-primary)] mb-4">
-          Featured Words
-        </h3>
-        <p className="text-lg text-[var(--color-muted)] mb-4">
-          Discover some words from our dictionary:
-        </p>
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
-          {/* Sample featured words - you can make this dynamic later */}
-          {[
-            "adhiresi",
-            "aina",
-            "aini",
-            "aisi",
-            "bako",
-            "chitima",
-            "gumbeze",
-            "mweya",
-          ].map((word) => (
-            <Link
-              key={word}
-              href={`/word/${encodeURIComponent(word)}`}
-              className="text-lg text-[var(--color-primary)] hover:underline hover:text-[var(--color-accent)] font-medium transition-colors"
-              title={`View definition of "${word}"`}
-              aria-label={`View definition of "${word}"`}
-            >
-              {word}
-            </Link>
-          ))}
-        </div>
-        <div className="mt-6 text-center">
+            Featured Words
+          </h2>
           <Link
             href="/browse"
-            className="inline-flex items-center px-4 py-2 theme-button-accent hover:brightness-95 rounded-md transition-colors hover:text-[var(--color-accent)] hover:bg-[var(--color-primary)]"
+            className="theme-link group inline-flex items-center gap-1.5 font-medium"
             title="Browse all dictionary entries"
-            aria-label="Browse all dictionary entries"
           >
-            Browse All Words
+            Browse all words
+            <ArrowIcon />
           </Link>
         </div>
-      </div>
+        <ul className="-mx-3 grid grid-cols-2 gap-x-2 gap-y-1 md:grid-cols-4">
+          {featuredWords.map((word) => (
+            <li key={word}>
+              <Link
+                href={`/word/${encodeURIComponent(word)}`}
+                className="block rounded-lg px-3 py-2.5 transition-colors hover:bg-[var(--color-hover)]"
+                title={`View definition of "${word}"`}
+              >
+                <span className="block text-lg font-semibold text-[var(--color-primary)]">
+                  {word}
+                </span>
+                <span className="block truncate text-sm text-[var(--color-muted)]">
+                  {getShortMeaning(word)}
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section aria-labelledby="about-dictionary">
+        <h2
+          id="about-dictionary"
+          className="mb-4 text-2xl font-bold text-[var(--color-primary)] dark:text-[var(--color-text)]"
+        >
+          Explore the Shona Dictionary
+        </h2>
+        <div className="max-w-2xl space-y-4 text-lg leading-relaxed text-[var(--color-muted)]">
+          <p>
+            Welcome to our growing repository of words from the rich and
+            vibrant Shona lexicon. This project is a community-driven effort to
+            document and celebrate the language.
+          </p>
+          <p>
+            Our ambition is to build the most comprehensive dataset of Shona
+            words, making it a valuable resource for speakers and learners
+            alike.
+          </p>
+          <p>
+            <Link
+              href="/suggest"
+              className="theme-link font-medium underline underline-offset-[3px]"
+              title="Contribute to the dictionary"
+            >
+              Your suggestions
+            </Link>{" "}
+            play a vital role in shaping this project. Contribute today and be
+            part of the journey!
+          </p>
+        </div>
+      </section>
     </div>
   );
 }

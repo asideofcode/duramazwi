@@ -1,47 +1,46 @@
 "use client";
 
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useState, useEffect, useRef } from "react";
+import { flushSync } from "react-dom";
 import Link from "next/link";
-import { Inter } from "next/font/google";
-import { useTheme } from "@/app/hook/use-theme.hook";
-import type { ThemePreference } from "@/app/hook/use-theme.hook";
 import SvgIcon from "@/component/icons/svg-icon";
 import type { SvgIconButtonProps } from "@/component/icons/svg-icon";
 import ChromeShareButton from "@/components/ChromeShareButton";
-
-const inter = Inter({
-  subsets: ["latin"],
-  display: "swap",
-});
+import ThemeMenu from "@/components/ThemeMenu";
 
 const navItems: Array<{
   href: string;
   label: string;
+  shortLabel: string;
   title: string;
   icon: SvgIconButtonProps["icon"];
 }> = [
   {
     href: "/browse",
     label: "Browse",
+    shortLabel: "Browse",
     title: "Browse all dictionary entries",
     icon: "Book",
   },
   {
     href: "/random",
     label: "Random Word",
+    shortLabel: "Random Word",
     title: "Get a random Shona word",
     icon: "Play",
   },
   {
     href: "/challenge/daily",
     label: "Daily Shona Challenge",
+    shortLabel: "Daily Challenge",
     title: "Test your Shona skills with daily challenges",
     icon: "Trophy",
   },
   {
     href: "/suggest",
     label: "Suggest",
+    shortLabel: "Suggest",
     title: "Suggest a new word for the dictionary",
     icon: "Plus",
   },
@@ -54,393 +53,278 @@ const AppTitle = "Shona Dictionary";
  */
 export default function Appbar() {
   const pathname = usePathname();
-  const { cycleTheme, isHydrated, resolvedTheme, themePreference } = useTheme();
+  const router = useRouter();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [isStuck, setIsStuck] = useState(false);
-  const [showSearchIcon, setShowSearchIcon] = useState(false);
-  const [headerHeight, setHeaderHeight] = useState(0);
-  const headerRef = useRef<HTMLDivElement>(null);
-  const mobileNavRef = useRef<HTMLDivElement>(null);
+  const [isScrolled, setIsScrolled] = useState(false);
+  const [isPageSearchHidden, setIsPageSearchHidden] = useState(false);
+  const [isSearchActive, setIsSearchActive] = useState(false);
+  const [query, setQuery] = useState("");
+  const searchRef = useRef<HTMLInputElement>(null);
+  // Keep the header search open while someone is using it
+  const showHeaderSearch = isPageSearchHidden || isSearchActive;
 
   useEffect(() => {
-    const header = headerRef.current;
-    if (!header) return;
-
-    // Capture initial header height to prevent scroll restoration issues
-    setHeaderHeight(header.offsetHeight);
-
-    const sticky = header.offsetTop;
-
     const handleScroll = () => {
-      const scrolled = window.pageYOffset;
-
-      // Sticky behavior
-      if (scrolled > sticky) {
-        setIsStuck(true);
-      } else {
-        setIsStuck(false);
-      }
-
-      // Search icon appears after 50px of scrolling
-      if (scrolled > 70) {
-        setShowSearchIcon(true);
-      } else {
-        setShowSearchIcon(false);
-      }
+      setIsScrolled(window.scrollY > 0);
+      const searchElement = document.getElementById("search-bar");
+      // Offer search in the header once the page's search box is out of view
+      setIsPageSearchHidden(
+        searchElement
+          ? searchElement.getBoundingClientRect().bottom < 64
+          : true,
+      );
     };
 
-    // Run handlers immediately to check initial state
     handleScroll();
-
-    window.addEventListener("scroll", handleScroll);
-    return () => {
-      window.removeEventListener("scroll", handleScroll);
-    };
-  }, []);
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, [pathname]);
 
   useEffect(() => {
-    const header = headerRef.current;
-    if (!header) return;
-
-    const handleResize = () => {
-      // Close mobile menu when mobile nav becomes hidden (desktop mode)
-      const mobileNav = mobileNavRef.current;
-      if (mobileNav && isMobileMenuOpen) {
-        // Check if mobile nav is hidden (display: none or visibility: hidden)
-        const computedStyle = window.getComputedStyle(mobileNav);
-        const isHidden =
-          computedStyle.display === "none" ||
-          computedStyle.visibility === "hidden";
-
-        if (isHidden) {
-          setIsMobileMenuOpen(false);
-          setHeaderHeight(0);
-        }
-      }
+    if (!isMobileMenuOpen) return;
+    const desktop = window.matchMedia("(min-width: 768px)");
+    const onResize = () => {
+      if (desktop.matches) setIsMobileMenuOpen(false);
     };
-
-    // Run handlers immediately to check initial state
-    handleResize();
-
-    window.addEventListener("resize", handleResize);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setIsMobileMenuOpen(false);
+    };
+    desktop.addEventListener("change", onResize);
+    window.addEventListener("keydown", onKey);
     return () => {
-      window.removeEventListener("resize", handleResize);
+      desktop.removeEventListener("change", onResize);
+      window.removeEventListener("keydown", onKey);
     };
   }, [isMobileMenuOpen]);
 
-  // Update header height when mobile menu state changes
   useEffect(() => {
-    const header = headerRef.current;
-    if (header) {
-      // Use setTimeout to ensure DOM has updated after menu state change
-      setTimeout(() => {
-        setHeaderHeight(header.offsetHeight);
-      }, 0);
+    setIsSearchActive(false);
+    setQuery("");
+  }, [pathname]);
+
+  const activateSearch = () => {
+    setIsMobileMenuOpen(false);
+    if (!query) {
+      const pageInput = document.querySelector<HTMLInputElement>(
+        "#search-bar input",
+      );
+      setQuery(pageInput?.value ?? "");
     }
-  }, [isMobileMenuOpen]);
+    setIsSearchActive(true);
+  };
 
-  const toggleMobileMenu = () => {
-    setIsMobileMenuOpen(!isMobileMenuOpen);
+  const openMobileSearch = () => {
+    // Render and focus within the tap so iOS opens the keyboard
+    flushSync(activateSearch);
+    searchRef.current?.focus({ preventScroll: true });
+    searchRef.current?.select();
+  };
+
+  const closeSearch = () => {
+    setIsSearchActive(false);
+    setQuery("");
+    searchRef.current?.blur();
+  };
+
+  const submitSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    const term = query.trim();
+    if (!term) {
+      searchRef.current?.focus();
+      return;
+    }
+    globalThis.gtag?.("event", "search_requested", { search_term: term });
+    closeSearch();
+    router.push(`/?q=${encodeURIComponent(term)}`);
+    window.scrollTo({ top: 0 });
   };
 
   return (
-    <>
-      {/* Placeholder to prevent content jumping when header becomes fixed */}
-      {isStuck && <div style={{ height: `${headerHeight}px` }}></div>}
+    <div
+      className={`sticky top-0 z-50 mb-2 border-b bg-default transition-colors duration-200 ${
+        isScrolled || isMobileMenuOpen
+          ? "border-[var(--color-border)]"
+          : "border-transparent"
+      }`}
+    >
+      <nav className="mx-auto max-w-4xl px-4" aria-label="Main navigation">
+        <div className="group/bar flex h-16 items-center justify-between gap-2 md:gap-4">
+          <Link
+            href="/"
+            aria-label={`${AppTitle} home`}
+            className={`${isSearchActive ? "hidden md:flex" : "flex"} shrink-0 items-center gap-2 whitespace-nowrap max-[359px]:gap-1`}
+            title="Go to homepage"
+            onClick={() => setIsMobileMenuOpen(false)}
+          >
+            <SvgIcon
+              className="h-7 w-7 text-[var(--color-primary)] max-[399px]:group-has-[[data-share]]/bar:hidden sm:h-8 sm:w-8"
+              variant="default"
+              icon="Book"
+            />
+            <span className={`text-lg font-bold text-[var(--color-primary)] max-[359px]:text-base sm:text-xl ${showHeaderSearch ? "md:hidden" : ""}`}>
+              {AppTitle}
+            </span>
+          </Link>
 
-      <div
-        ref={headerRef}
-        className={`${inter.className} mb-2 ${isStuck ? "fixed top-0 left-0 right-0 z-50" : ""} ${isStuck || isMobileMenuOpen ? "border-b border-[var(--color-border)]" : ""} bg-default transition-all duration-300`}
-      >
-        <nav
-          className={`${isStuck ? "py-2" : "py-4"} transition-all duration-300`}
-          aria-label="Main navigation"
-        >
-          <div className="max-w-4xl mx-auto px-4">
-            {/* Desktop Navigation */}
-            <div className="hidden md:flex items-center justify-between">
-              {/* Logo - Left side */}
-              <Link
-                href="/"
-                className="flex items-center space-x-2"
-                title="Go to homepage"
-                aria-label="Go to homepage"
-                onClick={() => setIsMobileMenuOpen(false)}
-              >
-                <SvgIcon
-                  className="h-8 w-8 text-[var(--color-primary)]"
-                  variant="default"
-                  icon="Book"
+          {showHeaderSearch && (
+            <form
+              role="search"
+              onSubmit={submitSearch}
+              onBlur={(e) => {
+                // On desktop, release the field once focus leaves it
+                if (
+                  window.matchMedia("(min-width: 768px)").matches &&
+                  !e.currentTarget.contains(e.relatedTarget)
+                ) {
+                  setIsSearchActive(false);
+                }
+              }}
+              className={`${isSearchActive ? "flex" : "hidden md:flex"} min-w-0 flex-1 items-center gap-1`}
+            >
+              <div className="theme-input flex h-10 min-w-0 flex-1 items-center gap-2 !py-0 pl-3 pr-1 shadow-none">
+                <input
+                  ref={searchRef}
+                  type="search"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  onFocus={() => {
+                    if (!isSearchActive) activateSearch();
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Escape") closeSearch();
+                  }}
+                  placeholder="Search Shona or English"
+                  aria-label="Search Shona dictionary"
+                  enterKeyHint="search"
+                  className="h-full w-full min-w-0 bg-transparent text-base text-[var(--color-text)] outline-none placeholder:text-[var(--color-placeholder)] md:text-sm [&::-webkit-search-cancel-button]:hidden"
                 />
-                <span className="text-xl font-bold text-[var(--color-primary)]">
-                  {AppTitle}
-                </span>
-              </Link>
-
-              {/* Navigation Items - Right side */}
-              <div className="flex items-center space-x-1">
-                {navItems.map((item) => {
-                  const isActive =
-                    pathname === item.href ||
-                    (item.href === "/random" && pathname.startsWith("/word/"));
-                  const isChallenge = item.href === "/challenge/daily";
-
-                  return (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      title={item.title}
-                      aria-label={item.title}
-                      className={`px-4 py-2 text-sm font-medium transition-colors hover:rounded-md ${
-                        isActive
-                          ? isChallenge
-                            ? "hover:text-[var(--color-primary)] hover:bg-[var(--color-accent)] border-b-2 border-[var(--color-accent)]"
-                            : "hover:text-[var(--color-primary)] hover:bg-[var(--color-accent)] border-b-2 border-[var(--color-primary)]"
-                          : isChallenge
-                            ? "text-[var(--color-primary)] underline hover:text-[var(--color-primary)] hover:bg-[var(--color-accent)] "
-                            : "text-[var(--color-muted)] hover:text-[var(--color-primary)] hover:bg-[var(--color-accent)]"
-                      }`}
-                    >
-                      {item.label}
-                    </Link>
-                  );
-                })}
-
-                {/* Search Icon - Only show after 50px scroll */}
-                {showSearchIcon && (
-                  <button
-                    onClick={() => {
-                      const searchElement =
-                        document.getElementById("search-bar");
-                      if (searchElement) {
-                        searchElement.scrollIntoView({
-                          behavior: "smooth",
-                          block: "center",
-                        });
-                        // Focus the search input after scrolling
-                        setTimeout(() => {
-                          const input = searchElement.querySelector("input");
-                          if (input) input.focus();
-                        }, 500);
-                      }
-                    }}
-                    className="px-4 py-2 text-sm font-medium text-[var(--color-muted)] hover:text-[var(--color-primary)] hover:bg-[var(--color-surface)] rounded-md transition-colors select-none"
-                    aria-label="Scroll to search"
-                    title="Go to search bar"
-                  >
-                    <SvgIcon
-                      className="h-4 w-4"
-                      variant="default"
-                      icon="Search"
-                    />
-                  </button>
-                )}
-
-                <ChromeShareButton />
-
-                <ThemeToggleButton
-                  isHydrated={isHydrated}
-                  onClick={cycleTheme}
-                  resolvedTheme={resolvedTheme}
-                  themePreference={themePreference}
-                />
+                <button
+                  type="submit"
+                  onMouseDown={(e) => e.preventDefault()}
+                  className="flex h-8 w-8 shrink-0 items-center justify-center text-[var(--color-primary)]"
+                  aria-label="Search"
+                  title="Search"
+                >
+                  <SvgIcon className="h-5 w-5" variant="default" icon="Search" />
+                </button>
               </div>
+              <button
+                type="button"
+                onClick={closeSearch}
+                className="nav-icon-button -mr-2 md:hidden"
+                aria-label="Close search"
+              >
+                <svg
+                  aria-hidden="true"
+                  className="h-5 w-5"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                >
+                  <path d="M6 6l12 12M18 6 6 18" />
+                </svg>
+              </button>
+            </form>
+          )}
+
+          <div
+            className={`${isSearchActive ? "hidden md:flex" : "flex"} -mr-2 shrink-0 items-center`}
+          >
+            {showHeaderSearch && (
+              <button
+                type="button"
+                onClick={openMobileSearch}
+                className="nav-icon-button md:hidden"
+                aria-label="Open search"
+                title="Search"
+              >
+                <SvgIcon className="h-5 w-5" variant="default" icon="Search" />
+              </button>
+            )}
+
+            <div className="mr-2 hidden items-center md:flex lg:mr-3">
+              {navItems.map((item) => {
+                const isActive = pathname === item.href;
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    title={item.title}
+                    aria-current={isActive ? "page" : undefined}
+                    className={`relative whitespace-nowrap rounded-lg px-2.5 py-2 text-sm font-medium transition-colors hover:bg-[var(--color-hover)] hover:text-[var(--color-text)] lg:px-3 ${
+                      isActive
+                        ? "text-[var(--color-text)] after:absolute after:inset-x-2.5 after:bottom-0 after:h-0.5 after:rounded-full after:bg-[var(--color-primary)] lg:after:inset-x-3"
+                        : "text-[var(--color-muted)]"
+                    }`}
+                  >
+                    {item.shortLabel}
+                  </Link>
+                );
+              })}
             </div>
 
-            {/* Mobile Navigation */}
-            <div ref={mobileNavRef} className="md:hidden">
-              <div className="flex items-center justify-between">
+            <ChromeShareButton />
+
+            <ThemeMenu onOpen={() => setIsMobileMenuOpen(false)} />
+
+            <button
+              type="button"
+              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+              className="nav-icon-button md:hidden"
+              aria-label={
+                isMobileMenuOpen
+                  ? "Close navigation menu"
+                  : "Open navigation menu"
+              }
+              aria-expanded={isMobileMenuOpen}
+              aria-controls="mobile-menu"
+            >
+              <span className="flex h-6 w-6 flex-col justify-center space-y-1">
+                <span
+                  className={`h-0.5 bg-current transition-all duration-300 ${isMobileMenuOpen ? "translate-y-1.5 rotate-45" : ""}`}
+                />
+                <span
+                  className={`h-0.5 bg-current transition-all duration-300 ${isMobileMenuOpen ? "opacity-0" : ""}`}
+                />
+                <span
+                  className={`h-0.5 bg-current transition-all duration-300 ${isMobileMenuOpen ? "-translate-y-1.5 -rotate-45" : ""}`}
+                />
+              </span>
+            </button>
+          </div>
+        </div>
+
+        {isMobileMenuOpen && (
+          <div id="mobile-menu" className="space-y-1 pb-4 md:hidden">
+            {navItems.map((item) => {
+              const isActive = pathname === item.href;
+              return (
                 <Link
-                  href="/"
-                  className="flex items-center space-x-2"
-                  title="Go to homepage"
+                  key={item.href}
+                  href={item.href}
                   onClick={() => setIsMobileMenuOpen(false)}
+                  title={item.title}
+                  aria-current={isActive ? "page" : undefined}
+                  className={`flex items-center gap-3 rounded-lg px-3 py-3 text-base font-medium transition-colors hover:bg-[var(--color-hover)] ${
+                    isActive
+                      ? "bg-[var(--color-hover)] text-[var(--color-primary)]"
+                      : "text-[var(--color-muted)] hover:text-[var(--color-text)]"
+                  }`}
                 >
                   <SvgIcon
-                    className="h-8 w-8 text-[var(--color-primary)]"
+                    className="h-5 w-5"
                     variant="default"
-                    icon="Book"
+                    icon={item.icon}
                   />
-                  <span className="text-xl font-bold text-[var(--color-primary)]">
-                    {AppTitle}
-                  </span>
+                  <span>{item.label}</span>
                 </Link>
-
-                <div className="flex items-center space-x-2">
-                  {/* Search Icon for Mobile - Only show after 70px scroll */}
-                  {showSearchIcon && (
-                    <button
-                      onClick={() => {
-                        const searchElement =
-                          document.getElementById("search-bar");
-                        if (searchElement) {
-                          // Find the input element immediately (synchronous)
-                          const input = searchElement.querySelector(
-                            "input",
-                          ) as HTMLInputElement;
-
-                          if (input) {
-                            // Focus MUST be synchronous for iOS keyboard to appear
-                            input.focus();
-                            input.click();
-
-                            // Set cursor to end of input
-                            if (input.value) {
-                              input.setSelectionRange(
-                                input.value.length,
-                                input.value.length,
-                              );
-                            }
-                          }
-
-                          // Scroll to element AFTER focusing (non-blocking)
-                          searchElement.scrollIntoView({
-                            behavior: "smooth",
-                            block: "center",
-                          });
-                        }
-                      }}
-                      className="p-2 rounded-md text-[var(--color-muted)] hover:text-[var(--color-primary)] hover:bg-[var(--color-surface)] transition-colors select-none"
-                      aria-label="Scroll to search"
-                      title="Go to search bar"
-                    >
-                      <SvgIcon
-                        className="h-5 w-5"
-                        variant="default"
-                        icon="Search"
-                      />
-                    </button>
-                  )}
-
-                  <ChromeShareButton compact />
-
-                  <ThemeToggleButton
-                    compact
-                    isHydrated={isHydrated}
-                    onClick={cycleTheme}
-                    resolvedTheme={resolvedTheme}
-                    themePreference={themePreference}
-                  />
-
-                  <button
-                    onClick={toggleMobileMenu}
-                    className="p-2 rounded-md text-[var(--color-muted)] hover:text-[var(--color-primary)] hover:bg-[var(--color-surface)] transition-colors select-none"
-                    aria-label={
-                      isMobileMenuOpen
-                        ? "Close navigation menu"
-                        : "Open navigation menu"
-                    }
-                    aria-expanded={isMobileMenuOpen}
-                    aria-controls="mobile-menu"
-                    title={
-                      isMobileMenuOpen
-                        ? "Close navigation menu"
-                        : "Open navigation menu"
-                    }
-                  >
-                    <div className="w-6 h-6 flex flex-col justify-center space-y-1">
-                      <div
-                        className={`h-0.5 bg-current transition-all duration-300 ${isMobileMenuOpen ? "rotate-45 translate-y-1.5" : ""}`}
-                      ></div>
-                      <div
-                        className={`h-0.5 bg-current transition-all duration-300 ${isMobileMenuOpen ? "opacity-0" : ""}`}
-                      ></div>
-                      <div
-                        className={`h-0.5 bg-current transition-all duration-300 ${isMobileMenuOpen ? "-rotate-45 -translate-y-1.5" : ""}`}
-                      ></div>
-                    </div>
-                  </button>
-                </div>
-              </div>
-
-              {/* Mobile Menu */}
-              {isMobileMenuOpen && (
-                <div id="mobile-menu" className="mt-4 pb-4 space-y-2">
-                  {navItems.map((item) => {
-                    const isActive =
-                      pathname === item.href ||
-                      (item.href === "/random" &&
-                        pathname.startsWith("/word/"));
-                    const isChallenge = item.href === "/challenge/daily";
-
-                    return (
-                      <Link
-                        key={item.href}
-                        href={item.href}
-                        onClick={() => setIsMobileMenuOpen(false)}
-                        title={item.title}
-                        aria-label={item.title}
-                        className={`flex items-center space-x-3 px-4 py-3 text-sm font-medium transition-colors ${
-                          isActive
-                            ? isChallenge
-                              ? "text-[var(--color-accent)] border-l-4 border-[var(--color-accent)] bg-[var(--color-surface)]"
-                              : "text-[var(--color-primary)] border-l-4 border-[var(--color-primary)] bg-[var(--color-surface)]"
-                            : isChallenge
-                              ? "text-[var(--color-primary)] hover:text-[var(--color-accent)] hover:bg-[var(--color-surface)] rounded-md"
-                              : "text-[var(--color-muted)] hover:text-[var(--color-primary)] hover:bg-[var(--color-surface)] rounded-md"
-                        }`}
-                      >
-                        <SvgIcon
-                          className="h-5 w-5"
-                          variant="default"
-                          icon={item.icon}
-                        />
-                        <span>{item.label}</span>
-                      </Link>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
+              );
+            })}
           </div>
-        </nav>
-      </div>
-    </>
-  );
-}
-
-function ThemeToggleButton({
-  compact = false,
-  isHydrated,
-  onClick,
-  resolvedTheme,
-  themePreference,
-}: {
-  compact?: boolean;
-  isHydrated: boolean;
-  onClick: () => void;
-  resolvedTheme: "light" | "dark";
-  themePreference: ThemePreference;
-}) {
-  const activePreference = isHydrated ? themePreference : "device";
-  const labels: Record<ThemePreference, string> = {
-    device: "Device",
-    light: "Light",
-    dark: "Dark",
-  };
-  const nextPreference: Record<ThemePreference, ThemePreference> = {
-    device: "light",
-    light: "dark",
-    dark: "device",
-  };
-  const label = labels[activePreference];
-  const nextLabel = labels[nextPreference[activePreference]];
-  const title = `Theme: ${label}${activePreference === "device" ? ` (${resolvedTheme})` : ""}. Switch to ${nextLabel}.`;
-  const icon = activePreference === "device" ? "Device" : "LightDark";
-  const iconVariant = activePreference === "device" ? "default" : resolvedTheme;
-
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={`inline-flex items-center justify-center gap-2 rounded-md border border-[var(--color-border)] bg-[var(--color-surface-raised)] text-sm font-medium text-[var(--color-muted)] shadow-sm transition-colors hover:bg-[var(--color-surface)] hover:text-[var(--color-primary)] ${
-        compact ? "h-10 w-10" : "px-3 py-2"
-      }`}
-      aria-label={title}
-      title={title}
-    >
-      <SvgIcon className="h-4 w-4" variant={iconVariant} icon={icon} />
-      {!compact && <span>{label}</span>}
-    </button>
+        )}
+      </nav>
+    </div>
   );
 }

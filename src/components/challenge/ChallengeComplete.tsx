@@ -163,7 +163,7 @@ export default function ChallengeComplete({
           <div className="text-center py-2">
             <button
               onClick={() => setShowEmailSignup(true)}
-              className="inline-flex items-center gap-2 px-5 py-2.5 theme-button-accent hover:brightness-95 rounded-full text-sm font-medium transition-all shadow-sm hover:shadow-md group hover:bg-[var(--color-primary)] hover:text-white
+              className="inline-flex items-center gap-2 px-5 py-2.5 theme-button-accent hover:brightness-95 rounded-full text-sm font-medium transition-all shadow-sm hover:shadow-md group
               "
             >
               <svg
@@ -213,7 +213,7 @@ export default function ChallengeComplete({
         <h3 className="text-lg font-semibold text-[var(--color-primary)] mb-3">
           <span className="inline-flex items-center gap-2">
             <InlineIcon
-              className="h-5 w-5 text-[var(--color-accent)]"
+              className="h-5 w-5 text-[var(--color-accent-text)]"
               name="sparkle"
             />
             Share Your Achievement!
@@ -332,8 +332,8 @@ export default function ChallengeComplete({
                 <div
                   className={`w-6 h-6 rounded-full flex items-center justify-center mr-3 ${
                     result.isCorrect
-                      ? "bg-[var(--color-primary)]"
-                      : "bg-[var(--color-danger)]"
+                      ? "bg-[var(--color-primary-fill)]"
+                      : "bg-[var(--color-danger-fill)]"
                   }`}
                 >
                   {result.isCorrect ? (

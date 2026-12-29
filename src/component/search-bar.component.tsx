@@ -71,12 +71,12 @@ export default function SearchBar({}:
       <label htmlFor="search-input" className="sr-only">
         Search Shona dictionary
       </label>
-      <div className="theme-input flex ">
+      <div className="theme-input search-field flex">
         <input
           id="search-input"
           ref={inputRef}
           type="search"
-          className="peer w-full bg-[var(--color-surface-raised)] outline-none placeholder:text-sm text-[var(--color-text)] placeholder:text-[var(--color-placeholder)]"
+          className="peer w-full min-w-0 bg-transparent outline-none placeholder:text-sm sm:placeholder:text-base text-[var(--color-text)] placeholder:text-[var(--color-placeholder)]"
           placeholder="Search Shona meanings or get translations."
           required={true}
           onChange={(e) => {
@@ -98,7 +98,7 @@ export default function SearchBar({}:
           (
             <button
               type="submit"
-              className="h-6 w-6 text-[var(--color-primary)] select-none"
+              className="flex h-8 w-8 shrink-0 items-center justify-center text-[var(--color-primary)] select-none"
               title="Search dictionary"
               aria-label="Search dictionary"
               onClick={handleButtonClick}

@@ -29,7 +29,7 @@ export default function StreakDisplay({ className = '', showDetails = false }: S
     <div className={`text-center ${className}`}>
       {/* Current Streak */}
       <div className="flex items-center justify-center space-x-2 mb-2">
-        <InlineIcon className="h-6 w-6 text-[var(--color-accent)]" name="flame" />
+        <InlineIcon className="h-6 w-6 text-[var(--color-accent-text)]" name="flame" />
         <div>
           <div className="text-2xl font-bold text-[var(--color-primary)]">
             {streakInfo.currentStreak}

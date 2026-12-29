@@ -6,6 +6,7 @@ import Link from "next/link";
 import dataService from "@/services/dataService";
 import BrowseEntries from "@/component/browse-entries.component";
 import InlineIcon from "@/components/InlineIcon";
+import Pagination from "@/components/Pagination";
 
 const ENTRIES_PER_PAGE = 10;
 
@@ -14,7 +15,7 @@ function BrowseContent() {
   const router = useRouter();
   const page = searchParams.get("page") || "1";
   const letter = searchParams.get("letter") || "";
-  const requestedPage = parseInt(page, 10);
+  const requestedPage = parseInt(page, 10) || 1;
   
   // Get all words and filter by letter if specified
   const allWords = dataService.getAllWords();
@@ -47,6 +48,18 @@ function BrowseContent() {
   const endIndex = startIndex + ENTRIES_PER_PAGE;
   const currentWords = filteredWords.slice(startIndex, endIndex);
   
+  const pagination = {
+    current: currentPage,
+    total: totalPages,
+    summary: `${startIndex + 1}–${Math.min(endIndex, totalEntries)} of ${totalEntries} entries`,
+    hrefFor: (target: number) => {
+      const params = new URLSearchParams();
+      if (target > 1) params.set("page", String(target));
+      if (letter) params.set("letter", letter);
+      return params.toString() ? `/browse?${params}` : "/browse";
+    },
+  };
+
   // Generate alphabet filter
   const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
   
@@ -54,7 +67,7 @@ function BrowseContent() {
     <div>
       {/* Page Header */}
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-[var(--color-text)] mb-2">
+        <h1 className="text-3xl font-bold text-[var(--color-primary)] dark:text-[var(--color-text)] mb-2">
           Browse Dictionary Entries
         </h1>
         <p className="text-lg text-[var(--color-muted)] mb-6">
@@ -73,8 +86,8 @@ function BrowseContent() {
             href="/browse"
             className={`px-3 py-2 rounded-md text-sm font-medium transition-colors ${
               !letter
-                ? "bg-[var(--color-surface)] text-[var(--color-primary)]"
-                : "text-[var(--color-muted)] hover:text-[var(--color-primary)] hover:bg-[var(--color-surface)]"
+                ? "bg-[var(--color-primary-fill)] text-[var(--color-hero-text)]"
+                : "text-[var(--color-muted)] hover:text-[var(--color-text)] hover:bg-[var(--color-hover)]"
             }`}
             title="Show all dictionary entries"
           >
@@ -86,8 +99,8 @@ function BrowseContent() {
               href={`/browse?letter=${char.toLowerCase()}`}
               className={`px-3 py-2 rounded-md text-sm font-medium transition-colors ${
                 letter?.toLowerCase() === char.toLowerCase()
-                  ? "bg-[var(--color-surface)] text-[var(--color-primary)]"
-                  : "text-[var(--color-muted)] hover:text-[var(--color-primary)] hover:bg-[var(--color-surface)]"
+                  ? "bg-[var(--color-primary-fill)] text-[var(--color-hero-text)]"
+                  : "text-[var(--color-muted)] hover:text-[var(--color-text)] hover:bg-[var(--color-hover)]"
               }`}
               title={`Show words starting with "${char}"`}
             >
@@ -97,56 +110,7 @@ function BrowseContent() {
         </div>
       </nav>
 
-      {/* Top Pagination - Only show if there are entries */}
-      {totalEntries > 0 && (
-        <div className="mb-8 flex items-center justify-between">
-        <div className="flex items-center justify-between w-full">
-          {/* Left side - Previous button (always reserve space) */}
-          <div className="w-20">
-            {currentPage > 1 ? (
-              <Link
-                href={`/browse?page=${currentPage - 1}${letter ? `&letter=${letter}` : ''}`}
-                className="px-4 py-2 text-sm font-medium text-[var(--color-text)] bg-[var(--color-surface-raised)] border border-[var(--color-border)] rounded-md hover:bg-[var(--color-surface)] transition-colors"
-                title={`Go to page ${currentPage - 1}`}
-                aria-label={`Go to previous page ${currentPage - 1}${letter ? ` of entries starting with ${letter.toUpperCase()}` : ''}`}
-                scroll={false}
-              >
-                Previous
-              </Link>
-            ) : (
-              <div></div>
-            )}
-          </div>
-          
-          {/* Center - Page info */}
-          <div className="flex flex-col items-center space-y-1">
-            <span className="px-4 py-2 text-sm text-[var(--color-text)]">
-              Page {currentPage} of {totalPages}
-            </span>
-            <div className="text-sm text-[var(--color-muted)]">
-              {totalEntries} total entries
-            </div>
-          </div>
-          
-          {/* Right side - Next button (always reserve space) */}
-          <div className="w-20 flex justify-end">
-            {currentPage < totalPages ? (
-              <Link
-                href={`/browse?page=${currentPage + 1}${letter ? `&letter=${letter}` : ''}`}
-                className="px-4 py-2 text-sm font-medium text-[var(--color-text)] bg-[var(--color-surface-raised)] border border-[var(--color-border)] rounded-md hover:bg-[var(--color-surface)] transition-colors"
-                title={`Go to page ${currentPage + 1}`}
-                aria-label={`Go to next page ${currentPage + 1}${letter ? ` of entries starting with ${letter.toUpperCase()}` : ''}`}
-                scroll={false}
-              >
-                Next
-              </Link>
-            ) : (
-              <div></div>
-            )}
-          </div>
-        </div>
-        </div>
-      )}
+      <Pagination {...pagination} position="top" />
 
       {/* Entries List or Empty State */}
       {currentWords.length > 0 ? (
@@ -172,54 +136,7 @@ function BrowseContent() {
         </div>
       )}
 
-      {/* Bottom Pagination - Only show if there are entries */}
-      {totalEntries > 0 && (
-        <div className="mt-8 flex items-center justify-between">
-        <div className="flex items-center justify-between w-full">
-          {/* Left side - Previous button (always reserve space) */}
-          <div className="w-20">
-            {currentPage > 1 ? (
-              <Link
-                href={`/browse?page=${currentPage - 1}${letter ? `&letter=${letter}` : ''}`}
-                className="px-4 py-2 text-sm font-medium text-[var(--color-text)] bg-[var(--color-surface-raised)] border border-[var(--color-border)] rounded-md hover:bg-[var(--color-surface)] transition-colors"
-                title={`Go to page ${currentPage - 1}`}
-                aria-label={`Go to previous page ${currentPage - 1}${letter ? ` of entries starting with ${letter.toUpperCase()}` : ''}`}
-              >
-                Previous
-              </Link>
-            ) : (
-              <div></div>
-            )}
-          </div>
-          
-          {/* Center - Page info */}
-          <div className="flex flex-col items-center space-y-1">
-            <span className="px-4 py-2 text-sm text-[var(--color-text)]">
-              Page {currentPage} of {totalPages}
-            </span>
-            <div className="text-sm text-[var(--color-muted)]">
-              {totalEntries} total entries
-            </div>
-          </div>
-          
-          {/* Right side - Next button (always reserve space) */}
-          <div className="w-20 flex justify-end">
-            {currentPage < totalPages ? (
-              <Link
-                href={`/browse?page=${currentPage + 1}${letter ? `&letter=${letter}` : ''}`}
-                className="px-4 py-2 text-sm font-medium text-[var(--color-text)] bg-[var(--color-surface-raised)] border border-[var(--color-border)] rounded-md hover:bg-[var(--color-surface)] transition-colors"
-                title={`Go to page ${currentPage + 1}`}
-                aria-label={`Go to next page ${currentPage + 1}${letter ? ` of entries starting with ${letter.toUpperCase()}` : ''}`}
-              >
-                Next
-              </Link>
-            ) : (
-              <div></div>
-            )}
-          </div>
-        </div>
-        </div>
-      )}
+      <Pagination {...pagination} position="bottom" />
     </div>
   );
 }

@@ -22,7 +22,7 @@ export function DictionaryEntrySkeleton() {
 
 export function SearchResultsSkeleton() {
   return (
-    <div className="max-w-4xl mx-auto px-4">
+    <div className="pt-2">
       {/* Title skeleton */}
       <div className="h-8 theme-skeleton rounded w-64 mb-4 animate-pulse"></div>
       

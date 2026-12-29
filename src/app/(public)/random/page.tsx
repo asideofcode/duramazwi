@@ -34,7 +34,8 @@ export const metadata: Metadata = createMetadata({
 
 export default function RandomPage() {
   return (
-    <main className="flex-1 overflow-hidden">
+    // Fills the space below the 73px header
+    <main className="h-[calc(100dvh-73px)] overflow-hidden">
       <DiscoverFeed />
     </main>
   );

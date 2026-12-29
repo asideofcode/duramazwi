@@ -120,7 +120,7 @@ const lyricsBlocks: LyricBlock[] = [
 
 export default function PoteBlogPost() {
   return (
-    <div className="min-h-screen">
+    <div>
       {/* Search Bar */}
       <header>
         <div id="search-bar">
@@ -209,7 +209,7 @@ export default function PoteBlogPost() {
         <div className="bg-[var(--color-surface)] rounded-xl p-8 mb-12">
           <h2 className="text-2xl font-bold text-[var(--color-text)] mb-4">
             <span className="inline-flex items-center gap-2">
-              <InlineIcon className="h-6 w-6 text-[var(--color-accent)]" name="tip" />
+              <InlineIcon className="h-6 w-6 text-[var(--color-accent-text)]" name="tip" />
               Learning Tips
             </span>
           </h2>
@@ -250,7 +250,7 @@ export default function PoteBlogPost() {
             </Link>
             <Link
               href="/challenge/daily"
-              className="px-6 py-3 bg-[var(--color-primary)] hover:brightness-95 text-[var(--color-hero-text)] rounded-lg font-medium transition-colors"
+              className="px-6 py-3 bg-[var(--color-primary-fill)] hover:brightness-95 text-[var(--color-hero-text)] rounded-lg font-medium transition-colors"
             >
               Take Daily Shona Challenge
             </Link>
