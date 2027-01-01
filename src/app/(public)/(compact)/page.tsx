@@ -268,6 +268,28 @@ function WelcomeContent() {
         </span>
       </Link>
 
+      <Link
+        href="/coming-soon"
+        className="block rounded-3xl bg-[var(--color-primary-fill)] px-5 py-6 text-[var(--color-hero-text)] shadow-[var(--shadow-soft)] transition-[filter] hover:brightness-110 sm:px-8 sm:py-7"
+      >
+        <p className="theme-hero-pill inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-medium">
+          <span aria-hidden="true" className="[font-family:'Apple_Color_Emoji','Segoe_UI_Emoji',sans-serif]">
+            📱 ⌨️
+          </span>
+          Coming soon
+        </p>
+        <h2 className="mt-3 text-2xl font-bold sm:text-3xl">
+          The dictionary app and iPhone keyboard
+        </h2>
+        <p className="mt-2 max-w-xl text-[var(--color-hero-text)]/90">
+          Leave your email and we will write when they are ready.
+        </p>
+        <span className="mt-4 inline-flex items-center gap-2 font-semibold underline underline-offset-[3px]">
+          Join the waiting list
+          <ArrowIcon />
+        </span>
+      </Link>
+
       <section
         aria-labelledby="featured-words"
         className="rounded-2xl border border-[var(--color-border)] p-5 sm:p-6"

@@ -44,6 +44,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.4,
     },
     {
+      url: 'https://shonadictionary.com/coming-soon',
+      lastModified: new Date().toISOString(),
+      changeFrequency: 'weekly',
+      priority: 0.7,
+    },
+    {
       url: 'https://shonadictionary.com/challenge/daily',
       lastModified: new Date().toISOString(),
       changeFrequency: 'daily',
