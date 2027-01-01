@@ -46,10 +46,10 @@ export default function AudioPlayerWithProgress({
       aria-label={getAriaLabel()}
       title={getAriaLabel()}
       aria-describedby={loadState !== 'loaded' ? 'audio-status' : undefined}
-      className={`relative w-20 h-20 rounded-full flex items-center justify-center transition-all duration-200 shadow-lg select-none ${
+      className={`relative h-16 w-16 rounded-full flex items-center justify-center transition-all duration-200 shadow-lg select-none ${
         loadState === 'loaded'
           ? 'bg-[var(--color-accent)] hover:brightness-95 text-[#1B1B1B] dark:text-[#0F1115]'
-          : 'bg-[var(--color-surface)] text-[var(--color-placeholder)] cursor-not-allowed border border-[var(--color-border)]'
+          : 'bg-[var(--color-disabled-bg)] text-[var(--color-disabled-text)] cursor-not-allowed border-2 border-[var(--color-control-border)]'
       } ${className}`}
     >
       {/* Progress ring */}

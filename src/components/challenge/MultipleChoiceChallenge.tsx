@@ -16,19 +16,18 @@ export default function MultipleChoiceChallenge({ challenge, onComplete, onAnswe
   const [showResult, setShowResult] = useState(false);
   const [isCorrect, setIsCorrect] = useState(false);
   const { playSound } = useSoundEffects();
-  const continueButtonRef = useRef<HTMLButtonElement>(null);
+  const resultRef = useRef<HTMLDivElement>(null);
   
   // Randomly select a character variation (1-8) - stable across re-renders
   const [characterVariation] = useState<CharacterVariation>(randomiseCharacter);
 
   // Scroll continue button into view when result is shown
   useEffect(() => {
-    if (showResult && continueButtonRef.current) {
-      // Small delay to ensure the result section is fully rendered
+    if (showResult && resultRef.current) {
       setTimeout(() => {
-        continueButtonRef.current?.scrollIntoView({ 
-          behavior: 'smooth', 
-          block: 'center' 
+        resultRef.current?.scrollIntoView({
+          behavior: 'smooth',
+          block: 'nearest'
         });
       }, 100);
     }
@@ -62,7 +61,7 @@ export default function MultipleChoiceChallenge({ challenge, onComplete, onAnswe
   };
 
   return (
-    <div className="theme-card rounded-lg p-8">
+    <div className="theme-card scroll-mt-24 rounded-lg p-4 sm:p-5">
       {/* Character Hero */}
       <ChallengeHero 
         question={challenge.question}
@@ -75,24 +74,22 @@ export default function MultipleChoiceChallenge({ challenge, onComplete, onAnswe
       </h2>
 
       {/* Options */}
-      <fieldset className="mb-8">
+      <fieldset className="mb-3 pb-2 sm:mb-4">
         <legend className="sr-only">Choose the correct answer</legend>
-        <div className="grid grid-cols-1 gap-3" role="radiogroup" aria-labelledby="question-heading">
+        <div className="grid grid-cols-1 gap-2" role="radiogroup" aria-labelledby="question-heading">
           {challenge.options?.map((option, index) => {
-          let buttonClass = "w-full p-4 text-left rounded-lg border-2 border-b-4 transition-all duration-200 touch-manipulation select-none ";
+          let buttonClass = "w-full px-3 py-3 text-left rounded-lg border-2 transition-colors duration-200 touch-manipulation select-none sm:px-4 ";
           
           if (!showResult) {
             buttonClass += selectedAnswer === option
               ? "theme-option-selected"
               : "theme-option";
+          } else if (option === challenge.correctAnswer) {
+            buttonClass += "theme-option-correct";
+          } else if (option === selectedAnswer && !isCorrect) {
+            buttonClass += "theme-option-incorrect";
           } else {
-            if (option === challenge.correctAnswer) {
-              buttonClass += "theme-option-correct";
-            } else if (option === selectedAnswer && !isCorrect) {
-              buttonClass += "theme-option-incorrect";
-            } else {
-              buttonClass += "theme-option-disabled";
-            }
+            buttonClass += "theme-option-disabled";
           }
 
           return (
@@ -131,25 +128,26 @@ export default function MultipleChoiceChallenge({ challenge, onComplete, onAnswe
 
       {/* Check Button */}
       {!showResult && (
-        <div className="mb-6">
+        <div className="sticky bottom-0 z-20 -mx-4 border-t border-[var(--color-border)] bg-[var(--color-surface)] px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 sm:-mx-5 sm:px-5">
           <button
             onClick={handleCheck}
             disabled={!selectedAnswer}
-            className={`w-full py-3 rounded-lg font-medium transition-colors select-none border-b-4 ${
-              selectedAnswer
-                ? 'theme-button-accent hover:brightness-95'
-                : 'theme-button-muted cursor-not-allowed'
-            }`}
+            className="theme-button-cta w-full rounded-lg border-2 border-b-4 py-3.5 text-base transition-colors select-none"
             aria-label={selectedAnswer ? 'Check your answer' : 'Select an answer first'}
           >
-            Check Answer
+            {selectedAnswer ? 'Check Answer' : 'Choose an answer'}
           </button>
         </div>
       )}
 
       {/* Result */}
       {showResult && (
-        <div className={`p-4 rounded-lg ${isCorrect ? 'theme-feedback-correct' : 'theme-feedback-incorrect'}`}>
+        <div
+          ref={resultRef}
+          role="status"
+          aria-live="polite"
+          className={`scroll-mt-24 p-4 rounded-lg ${isCorrect ? 'theme-feedback-correct' : 'theme-feedback-incorrect'}`}
+        >
           <div className="flex items-center mb-2">
             <div className={`w-6 h-6 rounded-full flex items-center justify-center mr-3 ${isCorrect ? 'bg-[var(--color-primary-fill)]' : 'bg-[var(--color-danger-fill)]'}`}>
               {isCorrect ? (
@@ -173,9 +171,8 @@ export default function MultipleChoiceChallenge({ challenge, onComplete, onAnswe
           )}
           
           {/* Continue Button inside feedback */}
-          <div className="mt-4">
+          <div className="sticky bottom-0 z-20 mt-4 bg-[var(--color-surface-raised)] pb-[max(0.25rem,env(safe-area-inset-bottom))] sm:static sm:bg-transparent sm:pb-0">
             <button
-              ref={continueButtonRef}
               onClick={handleContinue}
               className={`w-full py-3 rounded-lg font-medium transition-colors select-none border-b-4 ${
                 isCorrect 

@@ -30,10 +30,6 @@ interface ChallengeHeroProps {
   subtitle?: string;
   /** Gap between character and speech bubble (Tailwind spacing: 1-12) */
   gap?: number;
-  /** Horizontal offset for speech bubble in pixels (negative = left, positive = right) */
-  offsetX?: number;
-  /** Vertical offset for speech bubble in pixels (negative = up, positive = down) */
-  offsetY?: number;
 }
 
 /**
@@ -45,8 +41,6 @@ export default function ChallengeHero({
   characterVariation = 1, 
   subtitle, 
   gap = 0,
-  offsetX = -18,
-  offsetY = 18
 }: ChallengeHeroProps) {
   // Map character variations to SVG components
   const characterComponents = {
@@ -67,11 +61,10 @@ export default function ChallengeHero({
   const gapClass = `gap-${gap}`;
 
   return (
-    <div className="mb-8">
+    <div className="mb-4 sm:mb-6">
       {/* Character and speech bubble - horizontal layout */}
-      <div className={`flex items-start ${gapClass} mb-4`}>
-        {/* Character SVG - Much larger */}
-        <div className="w-40 h-40 flex-shrink-0">
+      <div className={`mb-2 flex items-start ${gapClass} sm:mb-3`}>
+        <div className="h-20 w-20 flex-shrink-0 sm:h-24 sm:w-24">
           <CharacterComponent 
             width="100%"
             height="100%"
@@ -80,11 +73,8 @@ export default function ChallengeHero({
           />
         </div>
         
-        {/* Speech bubble with offset */}
-        <div 
-          style={{ 
-            transform: `translate(${offsetX}px, ${offsetY}px)` 
-          }}
+        <div
+          className="min-w-0 flex-1 sm:translate-x-[-12px] sm:translate-y-3"
         >
           <SpeechBubble text={question} />
         </div>
