@@ -3,6 +3,8 @@ import Link from "next/link";
 import WaitlistForm from "@/component/waitlist-form.component";
 import { createMetadata } from "@/utils/metadata";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = createMetadata({
   title: "Coming soon: Shona Dictionary app and keyboard",
   description:
