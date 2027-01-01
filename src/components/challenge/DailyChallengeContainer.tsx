@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { DailyChallenge, ChallengeSession, ChallengeResult } from '@/types/challenge';
 import { isDateCompleted, saveChallengeCompletion, getCompletionStats, clearAllHistory } from '@/utils/challengeStorage';
 import { getUserId } from '@/utils/userTracking';
@@ -44,6 +44,12 @@ export default function DailyChallengeContainer({ challenge, isPreview = false }
   const [justCompleted, setJustCompleted] = useState(false);
   const [hasAnswered, setHasAnswered] = useState(false); // Track if current challenge has been answered
   const [currentAnswerCorrect, setCurrentAnswerCorrect] = useState<boolean | null>(null); // Track if current answer is correct
+  const playSectionRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!hasStarted || session.isComplete) return;
+    playSectionRef.current?.scrollIntoView({ block: 'start' });
+  }, [hasStarted, session.currentChallengeIndex, session.isComplete]);
   
   // Preload hero image
   const heroImagePreload = useImagePreload('/challenge-hero.png');
@@ -296,7 +302,9 @@ export default function DailyChallengeContainer({ challenge, isPreview = false }
   };
 
   // Consistent header for all states
-  const renderHeader = () => <DailyChallengeHeader date={challenge.date} />;
+  const renderHeader = (compact = false) => (
+    <DailyChallengeHeader date={challenge.date} compact={compact} />
+  );
 
   // Show loading until we've checked localStorage
   if (!isInitialized) {
@@ -313,33 +321,21 @@ export default function DailyChallengeContainer({ challenge, isPreview = false }
     return (
       <div className="py-8">
         {renderHeader()}
-        <div className="theme-card rounded-lg p-8 text-center">
+        <div className="theme-card rounded-lg p-5 text-center sm:p-8">
 
           {/* Challenge Info */}
-          <div className="mb-8">
-            {/* Challenge Image */}
-            <div className="mb-6">
-              <div className="h-60 mx-auto flex items-center justify-center">
-                <ImageWithPlaceholder
-                  src={heroImagePreload}
-                  alt="Daily Shona Challenge"
-                  className="h-60 w-auto"
-                  fallbackIcon="🎯"
-                />
-              </div>
-            </div>
-            
+          <div className="mb-6">
             <h2 className="text-2xl font-bold text-[var(--color-primary)] mb-3">
               Ready for Today's Challenge?
             </h2>
             
-            <p className="text-[var(--color-muted)] mb-6">
-              Test your Shona skills with today's mix of questions. Each challenge helps you improve your vocabulary, pronunciation, and comprehension. 🎯
+            <p className="text-[var(--color-muted)] mb-5">
+              Answer today's questions. You will see meanings, listening, and sentence building.
             </p>
 
             {/* Challenge Stats */}
-            <div className="grid grid-cols-3 gap-4 mb-8">
-              <div className="theme-panel rounded-lg p-4">
+            <div className="grid grid-cols-3 gap-3 mb-5">
+              <div className="theme-panel rounded-lg px-2 py-3">
                 <div className="text-2xl font-bold text-[var(--color-primary)] mb-1">
                   {challenge.challenges.length}
                 </div>
@@ -348,7 +344,7 @@ export default function DailyChallengeContainer({ challenge, isPreview = false }
                 </div>
               </div>
               
-              <div className="theme-panel rounded-lg p-4">
+              <div className="theme-panel rounded-lg px-2 py-3">
                 <div className="text-2xl font-bold text-[var(--color-primary)] mb-1">
                   {challenge.totalPoints || challenge.challenges.reduce((sum, c) => sum + c.points, 0)}
                 </div>
@@ -357,7 +353,7 @@ export default function DailyChallengeContainer({ challenge, isPreview = false }
                 </div>
               </div>
               
-              <div className="theme-panel rounded-lg p-4">
+              <div className="theme-panel rounded-lg px-2 py-3">
                 <div className="text-2xl font-bold text-[var(--color-primary)] mb-1">
                   {challenge.estimatedTime || Math.ceil(challenge.challenges.length * 0.5)}
                 </div>
@@ -374,17 +370,26 @@ export default function DailyChallengeContainer({ challenge, isPreview = false }
                 setHasStarted(true);
                 setSession(prev => ({ ...prev, startTime: Date.now() }));
               }}
-              className="w-full py-4 theme-button-accent hover:brightness-95 rounded-lg font-medium text-lg transition-colors shadow-lg touch-manipulation select-none border-b-4"
+              className="w-full py-4 theme-button-cta rounded-lg text-lg transition-colors touch-manipulation select-none border-2 border-b-4"
               aria-label="Start today's challenge"
             >
               Start Challenge
             </button>
+
+            <div className="mt-5 h-28 mx-auto flex items-center justify-center sm:h-36">
+              <ImageWithPlaceholder
+                src={heroImagePreload}
+                alt=""
+                className="h-28 w-auto sm:h-36"
+                fallbackIcon="🎯"
+              />
+            </div>
           </div>
 
           {/* Tips */}
           <div className="theme-panel rounded-lg p-4">
             <p className="text-[var(--color-muted)] text-sm">
-              💡 <strong>Tip:</strong> Take your time and think carefully about each answer. You can only complete this challenge once per day!
+              <strong>Tip:</strong> Take your time and think carefully about each answer. You can only complete this challenge once per day.
             </p>
           </div>
         </div>
@@ -473,8 +478,8 @@ export default function DailyChallengeContainer({ challenge, isPreview = false }
   };
 
   return (
-    <div className="py-8">
-      {renderHeader()}
+    <div ref={playSectionRef} className="scroll-mt-24 py-3 sm:py-4">
+      {renderHeader(true)}
 
       {/* Preview Mode Navigation */}
       {isPreview && (
@@ -499,7 +504,7 @@ export default function DailyChallengeContainer({ challenge, isPreview = false }
               }
             }}
             disabled={!session.isComplete && session.currentChallengeIndex === 0}
-            className="px-4 py-2 theme-button-primary hover:brightness-95 disabled:bg-[var(--color-surface)] disabled:text-[var(--color-placeholder)] disabled:border-[var(--color-border)] disabled:cursor-not-allowed rounded-md transition-colors flex items-center gap-2"
+            className="px-4 py-2 border theme-button-primary hover:brightness-95 disabled:bg-[var(--color-disabled-bg)] disabled:text-[var(--color-disabled-text)] disabled:border-[var(--color-control-border)] disabled:cursor-not-allowed rounded-md transition-colors flex items-center gap-2"
           >
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
@@ -527,7 +532,7 @@ export default function DailyChallengeContainer({ challenge, isPreview = false }
               }
             }}
             disabled={session.isComplete}
-            className="px-4 py-2 theme-button-primary hover:brightness-95 disabled:bg-[var(--color-surface)] disabled:text-[var(--color-placeholder)] disabled:border-[var(--color-border)] disabled:cursor-not-allowed rounded-md transition-colors flex items-center gap-2"
+            className="px-4 py-2 border theme-button-primary hover:brightness-95 disabled:bg-[var(--color-disabled-bg)] disabled:text-[var(--color-disabled-text)] disabled:border-[var(--color-control-border)] disabled:cursor-not-allowed rounded-md transition-colors flex items-center gap-2"
           >
             {session.currentChallengeIndex === session.challenges.length - 1 ? 'View Results' : 'Next'}
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -548,7 +553,7 @@ export default function DailyChallengeContainer({ challenge, isPreview = false }
       />
 
       {/* Challenge */}
-      <div className="mt-8">
+      <div className="mt-3 sm:mt-4">
         {renderChallenge()}
       </div>
     </div>

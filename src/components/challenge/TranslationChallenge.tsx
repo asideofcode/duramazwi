@@ -39,15 +39,15 @@ export default function TranslationChallenge({ challenge, onComplete, onAnswerCh
   const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
   const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
   const { playSound } = useSoundEffects();
-  const continueButtonRef = useRef<HTMLButtonElement>(null);
+  const resultRef = useRef<HTMLDivElement>(null);
 
   // Scroll continue button into view when result is shown
   useEffect(() => {
-    if (showResult && continueButtonRef.current) {
+    if (showResult && resultRef.current) {
       setTimeout(() => {
-        continueButtonRef.current?.scrollIntoView({ 
-          behavior: 'smooth', 
-          block: 'center' 
+        resultRef.current?.scrollIntoView({
+          behavior: 'smooth',
+          block: 'nearest'
         });
       }, 100);
     }
@@ -191,7 +191,7 @@ export default function TranslationChallenge({ challenge, onComplete, onAnswerCh
   const canSubmit = selectedWords.length > 0 && !showResult;
 
   return (
-    <div className="theme-card rounded-lg p-8">
+    <div className="theme-card scroll-mt-24 rounded-lg p-4 sm:p-5">
       {/* Challenge Hero */}
       <ChallengeHero 
         question={challenge.question}
@@ -200,10 +200,10 @@ export default function TranslationChallenge({ challenge, onComplete, onAnswerCh
       />
 
       {/* Answer Area */}
-      <div className="mb-8">
-        <h3 className="text-lg font-medium text-[var(--color-primary)] mb-4">Your Answer:</h3>
+      <div className="mb-4">
+        <h3 className="mb-2 text-lg font-medium text-[var(--color-primary)]">Your Answer:</h3>
         <div 
-          className={`flex flex-wrap gap-2 p-4 rounded-lg border-2 border-dashed min-h-[80px] transition-colors ${
+          className={`flex flex-wrap gap-2 rounded-lg border-2 border-dashed p-3 min-h-[64px] transition-colors ${
             draggedWord && !draggedFromSelected
               ? 'border-[var(--color-accent)] bg-[var(--color-surface-raised)]'
               : 'border-[var(--color-border)] bg-[var(--color-surface-raised)]'
@@ -213,56 +213,46 @@ export default function TranslationChallenge({ challenge, onComplete, onAnswerCh
         >
           {selectedWords.length === 0 ? (
             <div className="flex items-center justify-center w-full h-12">
-              <span className="text-[var(--color-placeholder)] italic">
-                Drag words here to build your answer
+              <span className="text-[var(--color-muted)] italic">
+                Tap a word to build your answer
               </span>
             </div>
           ) : (
             selectedWords.map((word, index) => (
-              <div
+              <button
+                type="button"
                 key={`selected-${word}-${index}`}
-                draggable
+                draggable={!showResult}
+                disabled={showResult}
                 onDragStart={(e) => handleDragStart(e, word, true, index)}
                 onDragEnd={handleDragEnd}
                 onClick={() => handleWordRemove(index)}
-                className={`px-3 py-2 h-10 flex items-center rounded-lg font-medium transition-all duration-300 cursor-move relative ${
+                aria-label={`Remove ${word}`}
+                className={`px-3 py-2 h-10 flex items-center rounded-lg font-medium transition-all duration-300 relative border-2 ${
                   showResult
                     ? 'theme-option-disabled cursor-not-allowed'
-                    : 'bg-[var(--color-accent)] text-[#1B1B1B] dark:text-[#0F1115] hover:brightness-95 hover:shadow-md hover:-translate-y-1'
+                    : 'cursor-pointer border-transparent bg-[var(--color-accent)] text-[#1B1B1B] dark:text-[#0F1115] hover:brightness-95'
                 } ${draggedWord === word && draggedFromSelected ? 'opacity-50 scale-95' : ''} ${
                   dragOverIndex === index ? 'ring-2 ring-[var(--color-primary)] scale-105' : ''
                 }`}
-                style={{
-                  transform: draggedWord === word && draggedFromSelected ? 'scale(0.95)' : 'scale(1)',
-                  transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)'
-                }}
                 onDragOver={handleDragOver}
                 onDrop={(e) => handleDropOnWord(e, index)}
-              >  
+              >
                 <span className="select-none">{word}</span>
                 {!showResult && (
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleWordRemove(index);
-                    }}
-                    className="ml-2 text-[var(--color-danger)] hover:brightness-90 transition-colors select-none"
-                    aria-label={`Remove ${word}`}
-                  >
-                    ×
-                  </button>
+                  <span className="ml-2 text-[var(--color-danger)]" aria-hidden="true">×</span>
                 )}
-              </div>
+              </button>
             ))
           )}
         </div>
       </div>
 
       {/* Available Words */}
-      <div className="mb-8">
-        <h3 className="text-lg font-medium text-[var(--color-primary)] mb-4">Available Words:</h3>
+      <div className="mb-3 pb-2">
+        <h3 className="mb-2 text-lg font-medium text-[var(--color-primary)]">Available Words:</h3>
         <div 
-          className={`flex flex-wrap gap-2 p-4 rounded-lg border-2 border-dashed transition-colors ${
+          className={`flex flex-wrap gap-2 rounded-lg border-2 border-dashed p-3 transition-colors ${
             draggedWord && draggedFromSelected
               ? 'border-[var(--color-primary)] bg-[var(--color-surface-raised)]'
               : 'border-[var(--color-border)] bg-[var(--color-surface-raised)]'
@@ -271,27 +261,26 @@ export default function TranslationChallenge({ challenge, onComplete, onAnswerCh
           onDrop={handleDropOnAvailable}
         >
           {availableWords.map((word, index) => (
-            <div
+            <button
+              type="button"
               key={`available-${word}-${index}`}
               draggable={!showResult}
+              disabled={showResult}
               onDragStart={(e) => handleDragStart(e, word, false)}
               onDragEnd={handleDragEnd}
               onClick={() => handleWordSelect(word)}
-              className={`px-4 py-2 h-10 flex items-center rounded-lg font-medium transition-all duration-300 cursor-move border-b-4 ${
+              aria-label={`Add ${word}`}
+              className={`px-4 py-2 h-10 flex items-center rounded-lg font-medium border-2 touch-manipulation ${
                 showResult
-                  ? 'theme-button-muted cursor-not-allowed'
-                  : 'theme-option hover:shadow-md hover:-translate-y-1'
+                  ? 'theme-option-disabled cursor-not-allowed'
+                  : 'theme-option'
               } ${draggedWord === word && !draggedFromSelected ? 'opacity-50' : ''}`}
-              style={{
-                transform: draggedWord === word && !draggedFromSelected ? 'scale(0.95)' : 'scale(1)',
-                transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)'
-              }}
             >
               <span className="select-none">{word}</span>
-            </div>
+            </button>
           ))}
           {availableWords.length === 0 && (
-            <span className="text-[var(--color-placeholder)] italic">
+            <span className="text-[var(--color-muted)] italic">
               All words have been used
             </span>
           )}
@@ -300,25 +289,26 @@ export default function TranslationChallenge({ challenge, onComplete, onAnswerCh
 
       {/* Submit Button */}
       {!showResult && (
-        <div className="mb-6">
+        <div className="sticky bottom-0 z-20 -mx-4 border-t border-[var(--color-border)] bg-[var(--color-surface)] px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 sm:-mx-5 sm:px-5">
           <button
             onClick={handleSubmit}
             disabled={!canSubmit}
-            className={`w-full py-3 rounded-lg font-medium transition-colors select-none border-b-4 ${
-              canSubmit
-                ? 'theme-button-accent hover:brightness-95'
-                : 'theme-button-muted cursor-not-allowed'
-            }`}
+            className="theme-button-cta w-full rounded-lg border-2 border-b-4 py-3.5 text-base transition-colors select-none"
             aria-label={canSubmit ? 'Submit your translation' : 'Complete the translation first'}
           >
-            Check Answer
+            {canSubmit ? 'Check Answer' : 'Add a word'}
           </button>
         </div>
       )}
 
       {/* Result */}
       {showResult && (
-        <div className={`p-4 rounded-lg ${isCorrect ? 'theme-feedback-correct' : 'theme-feedback-incorrect'}`}>
+        <div
+          ref={resultRef}
+          role="status"
+          aria-live="polite"
+          className={`scroll-mt-24 p-4 rounded-lg ${isCorrect ? 'theme-feedback-correct' : 'theme-feedback-incorrect'}`}
+        >
           <div className="flex items-center mb-2">
             <div className={`w-6 h-6 rounded-full flex items-center justify-center mr-3 ${isCorrect ? 'bg-[var(--color-primary-fill)]' : 'bg-[var(--color-danger-fill)]'}`}>
               {isCorrect ? (
@@ -349,9 +339,8 @@ export default function TranslationChallenge({ challenge, onComplete, onAnswerCh
           )}
           
           {/* Continue Button inside feedback */}
-          <div className="mt-4">
+          <div className="sticky bottom-0 z-20 mt-4 bg-[var(--color-surface-raised)] pb-[max(0.25rem,env(safe-area-inset-bottom))] sm:static sm:bg-transparent sm:pb-0">
             <button
-              ref={continueButtonRef}
               onClick={handleContinue}
               className={`w-full py-3 rounded-lg font-medium transition-colors select-none border-b-4 ${
                 isCorrect 

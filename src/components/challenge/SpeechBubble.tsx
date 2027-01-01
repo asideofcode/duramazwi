@@ -11,7 +11,7 @@ interface SpeechBubbleProps {
  */
 export default function SpeechBubble({ text }: SpeechBubbleProps) {
   return (
-    <div className="relative max-w-xs">
+    <div className="relative max-w-full sm:max-w-xs">
       {/* Speech bubble */}
       <div className="relative bg-[var(--color-surface-raised)] rounded-2xl px-4 py-3 shadow-[var(--shadow-card)] border-2 border-[var(--color-border)]">
         {/* Text */}

@@ -5,9 +5,10 @@ import SoundControls from '@/components/SoundControls';
 
 interface DailyChallengeHeaderProps {
   date: string;
+  compact?: boolean;
 }
 
-export default function DailyChallengeHeader({ date }: DailyChallengeHeaderProps) {
+export default function DailyChallengeHeader({ date, compact = false }: DailyChallengeHeaderProps) {
   // Calculate yesterday's date
   const today = new Date();
   const yesterday = new Date(today);
@@ -19,10 +20,10 @@ export default function DailyChallengeHeader({ date }: DailyChallengeHeaderProps
   const isPast = new Date(date) < new Date(new Date().toISOString().split('T')[0]);
   
   return (
-    <div className="mb-8">
+    <div className={compact ? "mb-3" : "mb-8"}>
       <div className="flex items-start justify-between mb-2">
         <div className="flex-1">
-          <h1 className="text-3xl font-bold text-[var(--color-primary)]">
+          <h1 className={`${compact ? "text-xl sm:text-2xl" : "text-3xl"} font-bold text-[var(--color-primary)]`}>
             Daily Shona Challenge
           </h1>
           <div className="flex items-center gap-2 mt-1 flex-wrap">

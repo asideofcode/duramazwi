@@ -19,9 +19,9 @@ export default function ChallengeProgress({ current, completed, total, score, re
   const progressPercentage = (completed / total) * 100;
 
   return (
-    <div className="theme-card rounded-lg p-6">
+    <div className="theme-card scroll-mt-24 rounded-lg p-3 sm:p-4">
       {/* Progress Bar */}
-      <div className="flex items-center justify-between mb-4">
+      <div className="mb-2 flex items-center justify-between">
         <span className="text-sm font-medium text-[var(--color-muted)]">
           Question {current} of {total}
         </span>
@@ -30,7 +30,7 @@ export default function ChallengeProgress({ current, completed, total, score, re
         </span>
       </div>
       
-      <div className="theme-progress-track w-full rounded-full h-3 mb-4">
+      <div className="theme-progress-track mb-3 h-3 w-full rounded-full">
         <div 
           className="theme-progress-fill h-full rounded-full transition-all duration-500 ease-out"
           style={{ width: `${progressPercentage}%` }}
@@ -38,7 +38,7 @@ export default function ChallengeProgress({ current, completed, total, score, re
       </div>
 
       {/* Progress Dots */}
-      <div className="flex justify-center space-x-2">
+      <ol className="flex list-none justify-center space-x-2" aria-label="Question progress">
         {Array.from({ length: total }, (_, index) => {
           const result = results[index];
           const hasResult = result !== undefined;
@@ -47,10 +47,24 @@ export default function ChallengeProgress({ current, completed, total, score, re
           // If this is the current question and we have an answer (but haven't clicked continue yet)
           const showCurrentAnswer = isCurrentQuestion && currentAnswerCorrect !== null;
           
+          const status = hasResult
+            ? result.isCorrect ? 'correct' : 'incorrect'
+            : showCurrentAnswer
+              ? currentAnswerCorrect ? 'correct' : 'incorrect'
+              : isCurrentQuestion
+                ? 'current'
+                : 'upcoming';
+
           return (
-            <div
+            <li
               key={index}
-              className={`w-3 h-3 rounded-full transition-colors duration-300 ${
+              aria-current={isCurrentQuestion ? 'step' : undefined}
+              aria-label={`Question ${index + 1}, ${status}`}
+              className={`rounded-full transition-colors duration-300 ${
+                isCurrentQuestion && currentAnswerCorrect === null && !hasResult
+                  ? 'h-3.5 w-3.5 outline outline-2 outline-offset-1 outline-[var(--color-selected-border)] '
+                  : 'h-3 w-3 '
+              }${
                 hasResult
                   ? result.isCorrect 
                     ? 'bg-[var(--color-primary)]' // Correct answer (after continue)
@@ -61,12 +75,12 @@ export default function ChallengeProgress({ current, completed, total, score, re
                     : 'bg-[var(--color-danger)]' // Wrong answer (before continue)
                   : isCurrentQuestion
                   ? 'bg-[var(--color-accent)]' // Current/In progress (not answered yet)
-                  : 'bg-[var(--color-border)]' // Upcoming
+                  : 'bg-[var(--color-progress-idle)]' // Upcoming
               }`}
             />
           );
         })}
-      </div>
+      </ol>
     </div>
   );
 }
